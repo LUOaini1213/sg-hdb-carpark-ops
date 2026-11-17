@@ -1,0 +1,64 @@
+# KPIs for the two processes. Targets are ASSUMPTIONS for discussion. "baseline" is either a
+# results path (file:dotted.path|format, filled in by hdbcp/report.py) or a statement that the
+# baseline cannot be measured from public data.
+kpis:
+  - name: Feed completeness
+    process: feed
+    definition: Share of master-list electronic-parking car parks present in a snapshot (median over snapshots)
+    baseline: "data_quality.json:service_levels.completeness.observed|pct1"
+    target: "contract:service_levels.completeness.proposed_target|pct0"
+    source: Feed and master list, every poll
+  - name: Feed freshness
+    process: feed
+    definition: Share of car-lot records whose update is no older than the stale threshold
+    baseline: "data_quality.json:service_levels.freshness.observed|pct2"
+    target: "contract:service_levels.freshness.proposed_target|pct0"
+    source: Feed, every poll
+  - name: Record validity
+    process: feed
+    definition: Share of car-lot records passing every record rule other than the staleness rules
+    baseline: "data_quality.json:service_levels.validity.observed|pct2"
+    target: "contract:service_levels.validity.proposed_target|pct1"
+    source: Feed, every poll
+  - name: Count liveness
+    process: feed
+    definition: Share of reporting car parks whose count changed at least once in every 24 hours
+    baseline: "data_quality.json:service_levels.liveness.observed|pct1"
+    target: "contract:service_levels.liveness.proposed_target|pct0"
+    source: Feed, rolling 24 hours
+  - name: Time to detect a frozen counter
+    process: feed
+    definition: Time from a car park's last count change to the ticket being opened
+    baseline: "Not measurable from outside; in the public feed some counters stayed frozen for the whole window (see data quality)"
+    target: The flat-line period plus one poll
+    source: Ticket timestamps (story S-10)
+  - name: Time to restore a car park's feed
+    process: feed
+    definition: Time from ticket to automatic verification, by severity
+    baseline: Not measurable from public data
+    target: Within the runbook's restore clock for the severity
+    source: Ticket timestamps (story S-10)
+  - name: Faults found by rules, not complaints
+    process: feed
+    definition: Share of feed tickets opened by the monitoring service rather than from a complaint
+    baseline: Not measurable from public data
+    target: Nine in ten
+    source: Ticket origin field
+  - name: Season parking applications settled without manual checks
+    process: season
+    definition: Share of new applications decided without a back-office document check
+    baseline: Not measurable from public data
+    target: Agree after a month of measurement
+    source: e-Service logs (story S-14)
+  - name: Season parking lapses
+    process: season
+    definition: Share of season parking records that expire without renewal while the vehicle keeps parking
+    baseline: Not measurable from public data
+    target: Halve within six months of the reminder going live
+    source: e-Service and car park entry records (story S-15)
+  - name: Records on auto-renewal
+    process: season
+    definition: Share of active season parking records renewing by GIRO or card
+    baseline: Not measurable from public data
+    target: Agree after a month of measurement
+    source: e-Service logs (stories S-13, S-14)

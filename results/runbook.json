@@ -1,0 +1,89 @@
+{
+  "alerts": {
+    "A1 no snapshot": {
+      "severity": "P1",
+      "metric": "missing_snapshot",
+      "consecutive": 2,
+      "breaching_snapshots": 0,
+      "episodes": 0,
+      "longest_episode_hours": 0.0,
+      "first_episodes": []
+    },
+    "A2 completeness drop": {
+      "severity": "P2",
+      "metric": "completeness",
+      "consecutive": 2,
+      "breaching_snapshots": 0,
+      "episodes": 0,
+      "longest_episode_hours": 0.0,
+      "first_episodes": []
+    },
+    "A3 feed-wide staleness": {
+      "severity": "P2",
+      "metric": "stale_share",
+      "consecutive": 3,
+      "breaching_snapshots": 53,
+      "episodes": 3,
+      "longest_episode_hours": 15.0,
+      "first_episodes": [
+        {
+          "start": "2026-10-24T02:30:00",
+          "end": "2026-10-24T10:30:00"
+        },
+        {
+          "start": "2026-11-01T18:00:00",
+          "end": "2026-11-01T20:00:00"
+        },
+        {
+          "start": "2026-11-14T20:00:00",
+          "end": "2026-11-15T10:30:00"
+        }
+      ]
+    },
+    "A4 slow updates": {
+      "severity": "P3",
+      "metric": "lag_p95_min",
+      "consecutive": 3,
+      "breaching_snapshots": 53,
+      "episodes": 3,
+      "longest_episode_hours": 15.0,
+      "first_episodes": [
+        {
+          "start": "2026-10-24T02:30:00",
+          "end": "2026-10-24T10:30:00"
+        },
+        {
+          "start": "2026-11-01T18:00:00",
+          "end": "2026-11-01T20:00:00"
+        },
+        {
+          "start": "2026-11-14T20:00:00",
+          "end": "2026-11-15T10:30:00"
+        }
+      ]
+    }
+  },
+  "window_days": 28.0,
+  "tickets": {
+    "backlog_on_day_one": 322,
+    "backlog_by_class": {
+      "frozen_count": 289,
+      "often_stale": 21,
+      "flat_dead": 5,
+      "dead": 5,
+      "invalid_capacity": 2
+    },
+    "episodes": 488,
+    "episodes_running_at_start": 220,
+    "episodes_started_in_window": 268,
+    "recurrences": 90,
+    "first_time_faulty_carparks": 79,
+    "first_time_faulty_by_week": [
+      34,
+      16,
+      13,
+      16
+    ],
+    "first_time_faulty_per_week_after_first": 15.0
+  }
+}

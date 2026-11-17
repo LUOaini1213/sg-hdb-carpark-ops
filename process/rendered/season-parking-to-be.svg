@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1780 742" width="1780" height="742" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b0b0b"/></marker><marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffffff" stroke="#52514e"/></marker></defs>
+<rect width="1780" height="742" fill="#ffffff"/>
+<rect x="20" y="20" width="1740" height="296" fill="#fcfcfb" stroke="#898781"/>
+<line x1="50" y1="20" x2="50" y2="316" stroke="#898781"/>
+<g transform="translate(35,168) rotate(-90)"><text font-size="11" text-anchor="middle" fill="#0b0b0b" font-weight="600"><tspan x="0" y="3.85">Motorist (HDB resident)</tspan></text></g>
+<rect x="50" y="20" width="1710" height="296" fill="none" stroke="#898781"/>
+<line x1="80" y1="20" x2="80" y2="316" stroke="#898781"/>
+<g transform="translate(65,168) rotate(-90)"><text font-size="10" text-anchor="middle" fill="#52514e" font-weight="normal"><tspan x="0" y="3.5">Motorist</tspan></text></g>
+<rect x="20" y="350" width="1740" height="372" fill="#fcfcfb" stroke="#898781"/>
+<line x1="50" y1="350" x2="50" y2="722" stroke="#898781"/>
+<g transform="translate(35,536) rotate(-90)"><text font-size="11" text-anchor="middle" fill="#0b0b0b" font-weight="600"><tspan x="0" y="3.85">HDB season parking service</tspan></text></g>
+<rect x="50" y="350" width="1710" height="186" fill="none" stroke="#898781"/>
+<line x1="80" y1="350" x2="80" y2="536" stroke="#898781"/>
+<g transform="translate(65,443) rotate(-90)"><text font-size="10" text-anchor="middle" fill="#52514e" font-weight="normal"><tspan x="0" y="-2.5">e-Service (proposed</tspan><tspan x="0" y="9.5">changes)</tspan></text></g>
+<rect x="50" y="536" width="1710" height="186" fill="none" stroke="#898781"/>
+<line x1="80" y1="536" x2="80" y2="722" stroke="#898781"/>
+<g transform="translate(65,629) rotate(-90)"><text font-size="10" text-anchor="middle" fill="#52514e" font-weight="normal"><tspan x="0" y="3.5">Back office</tspan></text></g>
+<polyline points="171,118 245,118" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<polyline points="361,118 995,118" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<polyline points="1111,118 1178,118" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<polyline points="1228,118 1328,118" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<text font-size="10" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="1282" y="114.5">Yes</tspan></text>
+<polyline points="1203,143 1203,192" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<text font-size="10" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="1207" y="164">No: waitlisted</tspan></text>
+<polyline points="1261,228 1353,228 1353,143" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<polyline points="1378,118 1445,118" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<polyline points="1561,118 1635,118" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<polyline points="321,448 395,448" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<polyline points="511,448 578,448" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<polyline points="628,448 728,448" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<text font-size="10" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="682" y="444.5">Yes</tspan></text>
+<polyline points="603,473 603,598" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<text font-size="10" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="607" y="532">No</tspan></text>
+<polyline points="661,634 753,634 753,473" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<polyline points="778,448 845,448" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<polyline points="961,448 995,448" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<polyline points="1111,448 1185,448" fill="none" stroke="#0b0b0b" stroke-width="1.2" marker-end="url(#arr)"/>
+<polyline points="303,154 303,430" fill="none" stroke="#52514e" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<circle cx="303" cy="154" r="3.5" fill="#ffffff" stroke="#52514e"/>
+<text font-size="10" text-anchor="end" fill="#52514e" font-weight="normal"><tspan x="297" y="295.5">Application and mandate</tspan></text>
+<polyline points="1053,412 1053,154" fill="none" stroke="#52514e" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<circle cx="1053" cy="412" r="3.5" fill="#ffffff" stroke="#52514e"/>
+<text font-size="10" text-anchor="end" fill="#52514e" font-weight="normal"><tspan x="1047" y="286.5">Offer or waitlist</tspan></text>
+<circle cx="153" cy="118" r="18" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="10" text-anchor="middle" fill="#52514e" font-weight="normal"><tspan x="153" y="147.5">Needs long-term</tspan><tspan x="153" y="159.5">parking</tspan></text>
+<rect x="245" y="82" width="116" height="72" rx="9" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="8" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="251" y="93.8">send</tspan></text>
+<text font-size="10" text-anchor="middle" fill="#0b0b0b" font-weight="normal"><tspan x="303" y="113.5">Apply once: car</tspan><tspan x="303" y="125.5">park, vehicle,</tspan><tspan x="303" y="137.5">renewal consent</tspan></text>
+<rect x="995" y="82" width="116" height="72" rx="9" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="8" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="1001" y="93.8">receive</tspan></text>
+<text font-size="10" text-anchor="middle" fill="#0b0b0b" font-weight="normal"><tspan x="1053" y="119.5">Receive offer or</tspan><tspan x="1053" y="131.5">waitlist place</tspan></text>
+<polygon points="1203,93 1228,118 1203,143 1178,118" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="20" text-anchor="middle" fill="#0b0b0b" font-weight="bold"><tspan x="1203" y="125">×</tspan></text>
+<text font-size="10" text-anchor="middle" fill="#52514e" font-weight="normal"><tspan x="1203" y="82.5">Offer made?</tspan></text>
+<rect x="1145" y="192" width="116" height="72" rx="9" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="8" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="1151" y="203.8">receive</tspan></text>
+<text font-size="10" text-anchor="middle" fill="#0b0b0b" font-weight="normal"><tspan x="1203" y="229.5">Notified when a lot</tspan><tspan x="1203" y="241.5">is released</tspan></text>
+<polygon points="1353,93 1378,118 1353,143 1328,118" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="20" text-anchor="middle" fill="#0b0b0b" font-weight="bold"><tspan x="1353" y="125">×</tspan></text>
+<rect x="1445" y="82" width="116" height="72" rx="9" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="8" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="1451" y="93.8">user</tspan></text>
+<text font-size="10" text-anchor="middle" fill="#0b0b0b" font-weight="normal"><tspan x="1503" y="119.5">Accept offer in the</tspan><tspan x="1503" y="131.5">app</tspan></text>
+<circle cx="1653" cy="118" r="18" fill="#ffffff" stroke="#0b0b0b" stroke-width="3"/>
+<text font-size="10" text-anchor="middle" fill="#52514e" font-weight="normal"><tspan x="1653" y="141.5">Season parking in</tspan><tspan x="1653" y="153.5">force, renewing</tspan><tspan x="1653" y="165.5">automatically</tspan></text>
+<circle cx="303" cy="448" r="18" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<rect x="294" y="442" width="18" height="12" fill="#ffffff" stroke="#0b0b0b"/><polyline points="294,442 303,449 312,442" fill="none" stroke="#0b0b0b"/>
+<text font-size="10" text-anchor="middle" fill="#52514e" font-weight="normal"><tspan x="303" y="483.5">Application received</tspan></text>
+<rect x="395" y="412" width="116" height="72" rx="9" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="8" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="401" y="423.8">system</tspan></text>
+<text font-size="10" text-anchor="middle" fill="#0b0b0b" font-weight="normal"><tspan x="453" y="443.5">Check eligibility</tspan><tspan x="453" y="455.5">and documents</tspan><tspan x="453" y="467.5">against records</tspan></text>
+<polygon points="603,423 628,448 603,473 578,448" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="20" text-anchor="middle" fill="#0b0b0b" font-weight="bold"><tspan x="603" y="455">×</tspan></text>
+<text font-size="10" text-anchor="middle" fill="#52514e" font-weight="normal"><tspan x="603" y="412.5">Verified automatically?</tspan></text>
+<polygon points="753,423 778,448 753,473 728,448" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="20" text-anchor="middle" fill="#0b0b0b" font-weight="bold"><tspan x="753" y="455">×</tspan></text>
+<rect x="845" y="412" width="116" height="72" rx="9" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="8" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="851" y="423.8">rule</tspan></text>
+<text font-size="10" text-anchor="middle" fill="#0b0b0b" font-weight="normal"><tspan x="903" y="437.5">Apply car park</tspan><tspan x="903" y="449.5">quota set from</tspan><tspan x="903" y="461.5">observed night</tspan><tspan x="903" y="473.5">occupancy</tspan></text>
+<rect x="995" y="412" width="116" height="72" rx="9" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="8" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="1001" y="423.8">send</tspan></text>
+<text font-size="10" text-anchor="middle" fill="#0b0b0b" font-weight="normal"><tspan x="1053" y="443.5">Send offer, or</tspan><tspan x="1053" y="455.5">waitlist place and</tspan><tspan x="1053" y="467.5">notify on release</tspan></text>
+<circle cx="1203" cy="448" r="18" fill="#ffffff" stroke="#0b0b0b" stroke-width="3"/>
+<text font-size="10" text-anchor="middle" fill="#52514e" font-weight="normal"><tspan x="1203" y="483.5">Application settled</tspan></text>
+<rect x="545" y="598" width="116" height="72" rx="9" fill="#ffffff" stroke="#0b0b0b" stroke-width="1.5"/>
+<text font-size="8" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="551" y="609.8">user</tspan></text>
+<text font-size="10" text-anchor="middle" fill="#0b0b0b" font-weight="normal"><tspan x="603" y="635.5">Handle exceptions</tspan><tspan x="603" y="647.5">only</tspan></text>
+<path d="M319,28 L309,28 L309,66 L319,66" fill="none" stroke="#256abf"/>
+<line x1="309" y1="66" x2="309" y2="82" stroke="#256abf" stroke-dasharray="2 3"/>
+<text font-size="9" text-anchor="start" fill="#256abf" font-weight="normal"><tspan x="314" y="44.65">Simplify: one consent</tspan><tspan x="314" y="55.65">covers renewal</tspan></text>
+<path d="M469,358 L459,358 L459,396 L469,396" fill="none" stroke="#256abf"/>
+<line x1="459" y1="396" x2="459" y2="412" stroke="#256abf" stroke-dasharray="2 3"/>
+<text font-size="9" text-anchor="start" fill="#256abf" font-weight="normal"><tspan x="464" y="374.65">Automate: record checks,</tspan><tspan x="464" y="385.65">people see exceptions</tspan></text>
+<path d="M919,358 L909,358 L909,396 L919,396" fill="none" stroke="#256abf"/>
+<line x1="909" y1="396" x2="909" y2="412" stroke="#256abf" stroke-dasharray="2 3"/>
+<text font-size="9" text-anchor="start" fill="#256abf" font-weight="normal"><tspan x="914" y="374.65">Data: quota from</tspan><tspan x="914" y="385.65">observed occupancy</tspan></text>
+<path d="M1285,238 L1275,238 L1275,276 L1285,276" fill="none" stroke="#256abf"/>
+<line x1="1275" y1="257" x2="1261" y2="249.6" stroke="#256abf" stroke-dasharray="2 3"/>
+<text font-size="9" text-anchor="start" fill="#256abf" font-weight="normal"><tspan x="1280" y="249.15">Eliminate: no</tspan><tspan x="1280" y="260.15">booking-day rush</tspan><tspan x="1280" y="271.15">(waitlist)</tspan></text>
+<text font-size="11" text-anchor="start" fill="#52514e" font-weight="normal"><tspan x="20" y="739.85">To-Be (proposal): one application with renewal consent, waitlist instead of booking-day rush</tspan></text>
+</svg>

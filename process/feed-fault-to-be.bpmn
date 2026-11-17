@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="defs_feed_fault_to_be" targetNamespace="https://github.com/LUOaini1213/sg-hdb-carpark-ops"
+                  exporter="scripts/build_bpmn.py" exporterVersion="1.0">
+  <bpmn:collaboration id="collab_feed_fault_to_be">
+    <bpmn:documentation>To-Be (proposal): contract checks on every snapshot, ticketed vendor work, automatic verification. Independent desk-study model; not produced with or for HDB.</bpmn:documentation>
+    <bpmn:participant id="pool_public" name="Data consumers (portal, apps)"/>
+    <bpmn:participant id="pool_monitor" name="Feed monitoring service (proposed)" processRef="proc_monitor"/>
+    <bpmn:participant id="pool_ops" name="Car park operations" processRef="proc_ops"/>
+    <bpmn:participant id="pool_vendor" name="Counting-system vendor" processRef="proc_vendor"/>
+    <bpmn:messageFlow id="mf1" name="Clean feed" sourceRef="m_publish" targetRef="pool_public"/>
+    <bpmn:messageFlow id="mf2" name="Ticket" sourceRef="m_end" targetRef="o_start"/>
+    <bpmn:messageFlow id="mf3" name="Work order" sourceRef="o_dispatch" targetRef="v_start"/>
+    <bpmn:messageFlow id="mf4" name="Resolution" sourceRef="v_resolve" targetRef="o_wait"/>
+  </bpmn:collaboration>
+  <bpmn:process id="proc_monitor" name="Feed monitoring service (proposed)" isExecutable="false">
+    <bpmn:laneSet id="ls_proc_monitor">
+      <bpmn:lane id="lane_auto" name="Automated contract checks">
+        <bpmn:flowNodeRef>m_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_publish</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_g</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_end_ok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_ticket</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>m_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="m_start" name="Every minute: new snapshot">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="ted_m_start">
+        <bpmn:timeCycle xsi:type="bpmn:tFormalExpression">R/PT1M</bpmn:timeCycle>
+      </bpmn:timerEventDefinition>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="m_check" name="Run contract rules on every record">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="m_publish" name="Publish passing records; withhold failing ones">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="m_g" name="Any rule breached?">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="m_end_ok" name="Snapshot done">
+      <bpmn:incoming>f4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="m_ticket" name="Open or update ticket per car park and rule">
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="m_end" name="Ticket raised">
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:messageEventDefinition id="med_m_end"/>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="m_start" targetRef="m_check"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="m_check" targetRef="m_publish"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="m_publish" targetRef="m_g"/>
+    <bpmn:sequenceFlow id="f4" name="No" sourceRef="m_g" targetRef="m_end_ok"/>
+    <bpmn:sequenceFlow id="f5" name="Yes" sourceRef="m_g" targetRef="m_ticket"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="m_ticket" targetRef="m_end"/>
+    <bpmn:textAnnotation id="a1"><bpmn:text>Automate: rules catch faults in minutes</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a1" sourceRef="a1" targetRef="m_check"/>
+    <bpmn:textAnnotation id="a2"><bpmn:text>Eliminate: bad counts not published</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a2" sourceRef="a2" targetRef="m_publish"/>
+    <bpmn:textAnnotation id="a3"><bpmn:text>Digitalise: one ticket per car park and rule</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a3" sourceRef="a3" targetRef="m_ticket"/>
+  </bpmn:process>
+  <bpmn:process id="proc_ops" name="Car park operations" isExecutable="false">
+    <bpmn:laneSet id="ls_proc_ops">
+      <bpmn:lane id="lane_analyst" name="Operations-technology analyst">
+        <bpmn:flowNodeRef>o_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o_triage</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o_g</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o_batch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o_merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o_dispatch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o_wait</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o_verify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o_g2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o_close</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="o_start" name="Ticket received">
+      <bpmn:outgoing>o1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="med_o_start"/>
+    </bpmn:startEvent>
+    <bpmn:userTask id="o_triage" name="Triage with dashboard evidence">
+      <bpmn:incoming>o1</bpmn:incoming>
+      <bpmn:outgoing>o2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="o_g" name="Severity P1 or P2?">
+      <bpmn:incoming>o2</bpmn:incoming>
+      <bpmn:outgoing>o3</bpmn:outgoing>
+      <bpmn:outgoing>o4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="o_batch" name="Add to weekly vendor review">
+      <bpmn:incoming>o4</bpmn:incoming>
+      <bpmn:outgoing>o5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="o_merge">
+      <bpmn:incoming>o3</bpmn:incoming>
+      <bpmn:incoming>o5</bpmn:incoming>
+      <bpmn:outgoing>o6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="o_dispatch" name="Dispatch work order with evidence pack">
+      <bpmn:incoming>o6</bpmn:incoming>
+      <bpmn:incoming>o11</bpmn:incoming>
+      <bpmn:outgoing>o7</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="o_wait" name="Receive resolution">
+      <bpmn:incoming>o7</bpmn:incoming>
+      <bpmn:outgoing>o8</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:serviceTask id="o_verify" name="Auto-verify: counts move and pass rules for two hours">
+      <bpmn:incoming>o8</bpmn:incoming>
+      <bpmn:outgoing>o9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="o_g2" name="Verified?">
+      <bpmn:incoming>o9</bpmn:incoming>
+      <bpmn:outgoing>o10</bpmn:outgoing>
+      <bpmn:outgoing>o11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="o_close" name="Close ticket; record detection and repair times">
+      <bpmn:incoming>o10</bpmn:incoming>
+      <bpmn:outgoing>o12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="o_end" name="Incident closed">
+      <bpmn:incoming>o12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="o1" sourceRef="o_start" targetRef="o_triage"/>
+    <bpmn:sequenceFlow id="o2" sourceRef="o_triage" targetRef="o_g"/>
+    <bpmn:sequenceFlow id="o3" name="Yes" sourceRef="o_g" targetRef="o_merge"/>
+    <bpmn:sequenceFlow id="o4" name="No (P3)" sourceRef="o_g" targetRef="o_batch"/>
+    <bpmn:sequenceFlow id="o5" sourceRef="o_batch" targetRef="o_merge"/>
+    <bpmn:sequenceFlow id="o6" sourceRef="o_merge" targetRef="o_dispatch"/>
+    <bpmn:sequenceFlow id="o7" sourceRef="o_dispatch" targetRef="o_wait"/>
+    <bpmn:sequenceFlow id="o8" sourceRef="o_wait" targetRef="o_verify"/>
+    <bpmn:sequenceFlow id="o9" sourceRef="o_verify" targetRef="o_g2"/>
+    <bpmn:sequenceFlow id="o10" name="Yes" sourceRef="o_g2" targetRef="o_close"/>
+    <bpmn:sequenceFlow id="o11" name="No: reopen" sourceRef="o_g2" targetRef="o_dispatch"/>
+    <bpmn:sequenceFlow id="o12" sourceRef="o_close" targetRef="o_end"/>
+    <bpmn:textAnnotation id="a5"><bpmn:text>Automate: no site visit to verify</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a5" sourceRef="a5" targetRef="o_verify"/>
+  </bpmn:process>
+  <bpmn:process id="proc_vendor" name="Counting-system vendor" isExecutable="false">
+    <bpmn:laneSet id="ls_proc_vendor">
+      <bpmn:lane id="lane_vendor" name="Helpdesk and field technician">
+        <bpmn:flowNodeRef>v_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>v_diag</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>v_g</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>v_site</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>v_remote</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>v_merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>v_resolve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>v_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="v_start" name="Work order received">
+      <bpmn:outgoing>v1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="med_v_start"/>
+    </bpmn:startEvent>
+    <bpmn:userTask id="v_diag" name="Diagnose remotely from the evidence">
+      <bpmn:incoming>v1</bpmn:incoming>
+      <bpmn:outgoing>v2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="v_g" name="Remote fix possible?">
+      <bpmn:incoming>v2</bpmn:incoming>
+      <bpmn:outgoing>v3</bpmn:outgoing>
+      <bpmn:outgoing>v4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:manualTask id="v_site" name="Site visit and repair">
+      <bpmn:incoming>v4</bpmn:incoming>
+      <bpmn:outgoing>v6</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:serviceTask id="v_remote" name="Reset counter remotely">
+      <bpmn:incoming>v3</bpmn:incoming>
+      <bpmn:outgoing>v5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="v_merge">
+      <bpmn:incoming>v5</bpmn:incoming>
+      <bpmn:incoming>v6</bpmn:incoming>
+      <bpmn:outgoing>v7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="v_resolve" name="Mark resolved in ticket">
+      <bpmn:incoming>v7</bpmn:incoming>
+      <bpmn:outgoing>v8</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="v_end" name="Work order closed">
+      <bpmn:incoming>v8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="v1" sourceRef="v_start" targetRef="v_diag"/>
+    <bpmn:sequenceFlow id="v2" sourceRef="v_diag" targetRef="v_g"/>
+    <bpmn:sequenceFlow id="v3" name="Yes" sourceRef="v_g" targetRef="v_remote"/>
+    <bpmn:sequenceFlow id="v4" name="No" sourceRef="v_g" targetRef="v_site"/>
+    <bpmn:sequenceFlow id="v5" sourceRef="v_remote" targetRef="v_merge"/>
+    <bpmn:sequenceFlow id="v6" sourceRef="v_site" targetRef="v_merge"/>
+    <bpmn:sequenceFlow id="v7" sourceRef="v_merge" targetRef="v_resolve"/>
+    <bpmn:sequenceFlow id="v8" sourceRef="v_resolve" targetRef="v_end"/>
+    <bpmn:textAnnotation id="a4"><bpmn:text>Simplify: evidence lets the vendor fix remotely</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a4" sourceRef="a4" targetRef="v_diag"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="dia_feed_fault_to_be" name="To-Be (proposal): contract checks on every snapshot, ticketed vendor work, automatic verification">
+    <bpmndi:BPMNPlane id="plane_feed_fault_to_be" bpmnElement="collab_feed_fault_to_be">
+      <bpmndi:BPMNShape id="pool_public_di" bpmnElement="pool_public" isHorizontal="true"><dc:Bounds x="20" y="20" width="2790" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pool_monitor_di" bpmnElement="pool_monitor" isHorizontal="true"><dc:Bounds x="20" y="104" width="2790" height="296"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pool_ops_di" bpmnElement="pool_ops" isHorizontal="true"><dc:Bounds x="20" y="434" width="2790" height="296"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pool_vendor_di" bpmnElement="pool_vendor" isHorizontal="true"><dc:Bounds x="20" y="764" width="2790" height="296"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_auto_di" bpmnElement="lane_auto" isHorizontal="true"><dc:Bounds x="50" y="104" width="2760" height="296"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_analyst_di" bpmnElement="lane_analyst" isHorizontal="true"><dc:Bounds x="50" y="434" width="2760" height="296"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_vendor_di" bpmnElement="lane_vendor" isHorizontal="true"><dc:Bounds x="50" y="764" width="2760" height="296"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_start_di" bpmnElement="m_start"><dc:Bounds x="135" y="184" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_check_di" bpmnElement="m_check"><dc:Bounds x="245" y="166" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_publish_di" bpmnElement="m_publish"><dc:Bounds x="395" y="166" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_g_di" bpmnElement="m_g" isMarkerVisible="true"><dc:Bounds x="578" y="177" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_end_ok_di" bpmnElement="m_end_ok"><dc:Bounds x="735" y="294" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_ticket_di" bpmnElement="m_ticket"><dc:Bounds x="695" y="166" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m_end_di" bpmnElement="m_end"><dc:Bounds x="885" y="184" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="o_start_di" bpmnElement="o_start"><dc:Bounds x="885" y="514" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="o_triage_di" bpmnElement="o_triage"><dc:Bounds x="995" y="496" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="o_g_di" bpmnElement="o_g" isMarkerVisible="true"><dc:Bounds x="1178" y="507" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="o_batch_di" bpmnElement="o_batch"><dc:Bounds x="1145" y="606" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="o_merge_di" bpmnElement="o_merge" isMarkerVisible="true"><dc:Bounds x="1328" y="507" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="o_dispatch_di" bpmnElement="o_dispatch"><dc:Bounds x="1445" y="496" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="o_wait_di" bpmnElement="o_wait"><dc:Bounds x="2045" y="496" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="o_verify_di" bpmnElement="o_verify"><dc:Bounds x="2195" y="496" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="o_g2_di" bpmnElement="o_g2" isMarkerVisible="true"><dc:Bounds x="2378" y="507" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="o_close_di" bpmnElement="o_close"><dc:Bounds x="2495" y="496" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="o_end_di" bpmnElement="o_end"><dc:Bounds x="2685" y="514" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_start_di" bpmnElement="v_start"><dc:Bounds x="1485" y="844" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_diag_di" bpmnElement="v_diag"><dc:Bounds x="1595" y="826" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_g_di" bpmnElement="v_g" isMarkerVisible="true"><dc:Bounds x="1778" y="837" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_site_di" bpmnElement="v_site"><dc:Bounds x="1895" y="936" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_remote_di" bpmnElement="v_remote"><dc:Bounds x="1895" y="826" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_merge_di" bpmnElement="v_merge" isMarkerVisible="true"><dc:Bounds x="2078" y="837" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_resolve_di" bpmnElement="v_resolve"><dc:Bounds x="2195" y="826" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_end_di" bpmnElement="v_end"><dc:Bounds x="2385" y="844" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a1_di" bpmnElement="a1"><dc:Bounds x="309" y="112" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a2_di" bpmnElement="a2"><dc:Bounds x="459" y="112" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a3_di" bpmnElement="a3"><dc:Bounds x="759" y="112" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a4_di" bpmnElement="a4"><dc:Bounds x="1659" y="772" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a5_di" bpmnElement="a5"><dc:Bounds x="2259" y="442" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="171" y="202"/>
+        <di:waypoint x="245" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="361" y="202"/>
+        <di:waypoint x="395" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="511" y="202"/>
+        <di:waypoint x="578" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="603" y="227"/>
+        <di:waypoint x="603" y="312"/>
+        <di:waypoint x="735" y="312"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="628" y="202"/>
+        <di:waypoint x="695" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="811" y="202"/>
+        <di:waypoint x="885" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="o1_di" bpmnElement="o1">
+        <di:waypoint x="921" y="532"/>
+        <di:waypoint x="995" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="o2_di" bpmnElement="o2">
+        <di:waypoint x="1111" y="532"/>
+        <di:waypoint x="1178" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="o3_di" bpmnElement="o3">
+        <di:waypoint x="1228" y="532"/>
+        <di:waypoint x="1328" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="o4_di" bpmnElement="o4">
+        <di:waypoint x="1203" y="557"/>
+        <di:waypoint x="1203" y="606"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="o5_di" bpmnElement="o5">
+        <di:waypoint x="1261" y="642"/>
+        <di:waypoint x="1353" y="642"/>
+        <di:waypoint x="1353" y="557"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="o6_di" bpmnElement="o6">
+        <di:waypoint x="1378" y="532"/>
+        <di:waypoint x="1445" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="o7_di" bpmnElement="o7">
+        <di:waypoint x="1561" y="532"/>
+        <di:waypoint x="2045" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="o8_di" bpmnElement="o8">
+        <di:waypoint x="2161" y="532"/>
+        <di:waypoint x="2195" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="o9_di" bpmnElement="o9">
+        <di:waypoint x="2311" y="532"/>
+        <di:waypoint x="2378" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="o10_di" bpmnElement="o10">
+        <di:waypoint x="2428" y="532"/>
+        <di:waypoint x="2495" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="o11_di" bpmnElement="o11">
+        <di:waypoint x="2403" y="557"/>
+        <di:waypoint x="2403" y="590"/>
+        <di:waypoint x="1503" y="590"/>
+        <di:waypoint x="1503" y="568"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="o12_di" bpmnElement="o12">
+        <di:waypoint x="2611" y="532"/>
+        <di:waypoint x="2685" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="v1_di" bpmnElement="v1">
+        <di:waypoint x="1521" y="862"/>
+        <di:waypoint x="1595" y="862"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="v2_di" bpmnElement="v2">
+        <di:waypoint x="1711" y="862"/>
+        <di:waypoint x="1778" y="862"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="v3_di" bpmnElement="v3">
+        <di:waypoint x="1828" y="862"/>
+        <di:waypoint x="1895" y="862"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="v4_di" bpmnElement="v4">
+        <di:waypoint x="1803" y="887"/>
+        <di:waypoint x="1803" y="972"/>
+        <di:waypoint x="1895" y="972"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="v5_di" bpmnElement="v5">
+        <di:waypoint x="2011" y="862"/>
+        <di:waypoint x="2078" y="862"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="v6_di" bpmnElement="v6">
+        <di:waypoint x="2011" y="972"/>
+        <di:waypoint x="2103" y="972"/>
+        <di:waypoint x="2103" y="887"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="v7_di" bpmnElement="v7">
+        <di:waypoint x="2128" y="862"/>
+        <di:waypoint x="2195" y="862"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="v8_di" bpmnElement="v8">
+        <di:waypoint x="2311" y="862"/>
+        <di:waypoint x="2385" y="862"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf1_di" bpmnElement="mf1">
+        <di:waypoint x="453" y="166"/>
+        <di:waypoint x="453" y="70"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf2_di" bpmnElement="mf2">
+        <di:waypoint x="903" y="220"/>
+        <di:waypoint x="903" y="514"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf3_di" bpmnElement="mf3">
+        <di:waypoint x="1503" y="568"/>
+        <di:waypoint x="1503" y="844"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf4_di" bpmnElement="mf4">
+        <di:waypoint x="2253" y="826"/>
+        <di:waypoint x="2253" y="697"/>
+        <di:waypoint x="2103" y="697"/>
+        <di:waypoint x="2103" y="568"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a1_di" bpmnElement="as_a1">
+        <di:waypoint x="309" y="150"/>
+        <di:waypoint x="309" y="166"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a2_di" bpmnElement="as_a2">
+        <di:waypoint x="459" y="150"/>
+        <di:waypoint x="459" y="166"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a3_di" bpmnElement="as_a3">
+        <di:waypoint x="759" y="150"/>
+        <di:waypoint x="759" y="166"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a4_di" bpmnElement="as_a4">
+        <di:waypoint x="1659" y="810"/>
+        <di:waypoint x="1659" y="826"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a5_di" bpmnElement="as_a5">
+        <di:waypoint x="2259" y="480"/>
+        <di:waypoint x="2259" y="496"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,116 @@
+# Every external source used, with access date and licence. Rendered into DATA_SOURCES.md.
+# Accessed dates for downloads come from the raw-cache manifest (results/reference.json); pages
+# read in a browser are dated here.
+attribution:   # data.gov.sg dataset names for the licence's attribution statement
+  - HDB Carpark Information
+  - Carpark Availability
+  - Master Plan 2019 Planning Area Boundary (No Sea)
+  - Public Holidays for 2026
+sources:
+  - id: D1
+    title: Carpark Availability (real-time API, historical snapshots via date_time)
+    publisher: Housing & Development Board, via data.gov.sg
+    url: https://api.data.gov.sg/v1/transport/carpark-availability
+    page: https://data.gov.sg/datasets/d_ca933a644e55d34fe21f28b8052fac63/view
+    accessed: "2026-11-18"
+    licence: Singapore Open Data Licence v1.0
+    use: Back-filled every 30 minutes for four weeks; raw JSON cached outside the repository
+  - id: D2
+    title: HDB Carpark Information (dataset d_23f946fa557947f93a8043bbef41dd09)
+    publisher: Housing & Development Board, via data.gov.sg
+    url: https://data.gov.sg/datasets/d_23f946fa557947f93a8043bbef41dd09/view
+    accessed: hdb_carpark_information
+    licence: Singapore Open Data Licence v1.0
+    use: Master list of car parks, type, parking system, night parking, SVY21 location
+  - id: D3
+    title: Master Plan 2019 Planning Area Boundary (No Sea) (dataset d_4765db0e87b9c86336792efe8a1f7a66)
+    publisher: Urban Redevelopment Authority, via data.gov.sg
+    url: https://data.gov.sg/datasets/d_4765db0e87b9c86336792efe8a1f7a66/view
+    accessed: planning_area_mp2019
+    licence: Singapore Open Data Licence v1.0
+    use: Planning area of each car park, used as a stand-in for HDB town
+  - id: D4
+    title: Public Holidays for 2026 (dataset d_149b61ad0a22f61c09dc80f2df5bbec8)
+    publisher: Ministry of Manpower, via data.gov.sg
+    url: https://data.gov.sg/datasets/d_149b61ad0a22f61c09dc80f2df5bbec8/view
+    accessed: public_holidays_2026
+    licence: Singapore Open Data Licence v1.0
+    use: Weekday versus weekend and public holiday
+  - id: L1
+    title: Electric Vehicle Charging Points (static dataset, file dated September 2026)
+    publisher: Land Transport Authority, LTA DataMall
+    url: https://datamall.lta.gov.sg/content/dam/datamall/datasets/Facts_Figures/Electric-Vehicle-Charging-Network/EVChargingPoints.zip
+    page: https://datamall.lta.gov.sg/content/datamall/en/static-data.html
+    accessed: lta_ev_charging_points
+    licence: See the licence notes below (DataMall's API terms name the Singapore Open Data Licence)
+    use: Public charging points within a radius of each car park; the file itself is not redistributed
+  - id: H1
+    title: Short-Term Parking Charges (page last updated 24 July 2026)
+    publisher: Housing & Development Board
+    url: https://www.hdb.gov.sg/parking/other-parking-matters/shortterm-parking/shortterm-parking-charges
+    accessed: "2026-11-18"
+    licence: Read and cited; facts transcribed in inputs/hdb_published.yaml
+    use: Central Area and peak-hour car park lists, short-term rates and caps
+  - id: H2
+    title: Electronic Parking (page last updated 12 September 2025)
+    publisher: Housing & Development Board
+    url: https://www.hdb.gov.sg/parking/other-parking-matters/shortterm-parking/electronic-parking
+    accessed: "2026-11-18"
+    licence: Read and cited
+    use: How the Electronic Parking System charges, grace period
+  - id: H3
+    title: Parking@HDB (page last updated 24 July 2026)
+    publisher: Housing & Development Board
+    url: https://www.hdb.gov.sg/parking/other-parking-matters/shortterm-parking/parkinghdb
+    accessed: "2026-11-18"
+    licence: Read and cited
+    use: List of barrier-free pilot car parks, checked against the feed
+  - id: H4
+    title: Apply for Season Parking (page last updated 31 July 2026)
+    publisher: Housing & Development Board
+    url: https://www.hdb.gov.sg/parking/applying-for-season-parking/apply-for-season-parking
+    accessed: "2026-11-18"
+    licence: Read and cited
+    use: Season parking As-Is process, priority groups and booking days, Tier 1 and Tier 2 rates
+  - id: H5
+    title: Renew Season Parking (page last updated 29 September 2025)
+    publisher: Housing & Development Board
+    url: https://www.hdb.gov.sg/parking/renewing-season-parking/renew-season-parking
+    accessed: "2026-11-18"
+    licence: Read and cited
+    use: Auto-renewal by GIRO or card, deduction day, manual renewal
+  - id: H6
+    title: Terminate Season Parking (page last updated 24 July 2026)
+    publisher: Housing & Development Board
+    url: https://www.hdb.gov.sg/parking/terminating-season-parking/terminate-season-parking
+    accessed: "2026-11-18"
+    licence: Read and cited
+    use: Refund rules
+  - id: H7
+    title: Transfer Season Parking (page last updated 29 September 2025)
+    publisher: Housing & Development Board
+    url: https://www.hdb.gov.sg/parking/transferring-season-parking/transfer-season-parking
+    accessed: "2026-11-18"
+    licence: Read and cited
+    use: Permanent and temporary transfer rules
+  - id: O1
+    title: Singapore Open Data Licence version 1.0
+    publisher: data.gov.sg
+    url: https://data.gov.sg/open-data-licence
+    accessed: "2026-11-18"
+    licence: "-"
+    use: Attribution wording and the no-endorsement condition
+  - id: O2
+    title: LTA DataMall Terms of Service for API and SDK (page last updated 09 July 2025)
+    publisher: Land Transport Authority
+    url: https://datamall.lta.gov.sg/content/datamall/en/api-terms-of-service.html
+    accessed: "2026-11-18"
+    licence: "-"
+    use: States that use of DataMall datasets is governed by the Singapore Open Data Licence
+  - id: O3
+    title: BPMN 2.0 XML Schemas
+    publisher: Object Management Group
+    url: https://www.omg.org/spec/BPMN/20100501/
+    accessed: "2026-11-18"
+    licence: OMG specification files, vendored unmodified for validation
+    use: XSD validation of the process models

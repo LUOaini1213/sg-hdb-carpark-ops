@@ -1,0 +1,83 @@
+# Analysis settings. Every value is the author's choice (an ASSUMPTION in the provenance
+# table) unless marked otherwise; "why" says what it is based on.
+
+window:
+  start: "2026-10-19T00:00:00"
+  end: "2026-11-15T23:30:00"
+  step_min: 30
+  why: Four whole weeks, Monday to Sunday, ending on the last Sunday before the data were pulled (2026-11-18). Half-hour steps keep the back-fill to one request every few seconds.
+
+lot_type: C   # car lots; the other lot types are covered by the data-quality checks only
+
+utilisation:
+  night_start_h: 0
+  night_end_h: 6
+  day_start_h: 9
+  day_end_h: 17
+  saturation_occupancy: 0.95
+  saturated_share_min: 0.5
+  underused_p95_max: 0.5
+  min_valid_share: 0.8
+  min_capacity: 10
+  why: >
+    Night = 00:00-05:59, when residents' cars are home; weekday day = 09:00-16:59. A car park is
+    "persistently saturated" if at least half of its valid half-hour readings are 95% full or more,
+    and "persistently under-used" if even its 95th-percentile reading is below half full. Car parks
+    with valid readings in fewer than 80% of snapshots, or with fewer than 10 car lots (mostly
+    loading bays, which fill and empty all at once), are not classified.
+  sensitivity:
+    saturation_occupancy: [0.9, 0.95, 0.98]
+    underused_p95_max: [0.4, 0.5, 0.6]
+
+forecast:
+  horizon_min: 60
+  split: "2026-11-09T00:00:00"
+  why: Train on the first three weeks, test on the last week (time-ordered; nothing from the test week is used to fit anything).
+
+screening:
+  name: EV-charger siting
+  ev_radius_m: 100
+  ev_radius_sensitivity_m: [50, 200]
+  top_n: 20
+  random_draws: 2000
+  seed: 20261118
+  oat_factor: 0.5
+  eligibility: Electronic-parking car parks whose feed is healthy and that have enough valid data
+  criteria:
+    overnight_demand:
+      column: overnight_cars
+      higher_is_better: true
+      means: Cars parked at night (capacity x median night occupancy), a proxy for residents who could charge overnight
+    charging_gap:
+      column: ev_points_per_100_overnight
+      higher_is_better: false
+      means: Public charging points within the radius per 100 overnight cars (fewer = bigger gap)
+    night_headroom:
+      column: night_headroom_lots
+      higher_is_better: true
+      means: Lots still free at the busy end of the night (capacity x (1 - 90th-percentile night occupancy)); room to dedicate lots to charging without displacing residents
+    build_suitability:
+      column: type_suitability
+      higher_is_better: true
+      means: Author's judgement of how easy the car park type is to fit with chargers
+  weights:
+    overnight_demand: 0.35
+    charging_gap: 0.35
+    night_headroom: 0.2
+    build_suitability: 0.1
+  presets:
+    equal: {overnight_demand: 1, charging_gap: 1, night_headroom: 1, build_suitability: 1}
+    demand_led: {overnight_demand: 0.6, charging_gap: 0.2, night_headroom: 0.1, build_suitability: 0.1}
+    gap_led: {overnight_demand: 0.2, charging_gap: 0.6, night_headroom: 0.1, build_suitability: 0.1}
+    headroom_led: {overnight_demand: 0.2, charging_gap: 0.2, night_headroom: 0.5, build_suitability: 0.1}
+  type_suitability:
+    SURFACE CAR PARK: 1.0
+    MULTI-STOREY CAR PARK: 1.0
+    SURFACE/MULTI-STOREY CAR PARK: 1.0
+    COVERED CAR PARK: 0.75
+    BASEMENT CAR PARK: 0.5
+    MECHANISED AND SURFACE CAR PARK: 0.25
+    MECHANISED CAR PARK: 0.0
+  why: >
+    Weights and suitability scores are the author's judgement, written to be challenged; the
+    sensitivity section shows how much the shortlist depends on them.

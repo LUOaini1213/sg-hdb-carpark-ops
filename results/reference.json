@@ -1,0 +1,81 @@
+{
+  "master": {
+    "carparks": 2273,
+    "by_type": {
+      "MULTI-STOREY CAR PARK": 1132,
+      "SURFACE CAR PARK": 1071,
+      "BASEMENT CAR PARK": 46,
+      "SURFACE/MULTI-STOREY CAR PARK": 11,
+      "COVERED CAR PARK": 10,
+      "MECHANISED AND SURFACE CAR PARK": 2,
+      "MECHANISED CAR PARK": 1
+    },
+    "by_system": {
+      "ELECTRONIC PARKING": 2138,
+      "COUPON PARKING": 135
+    },
+    "night_parking_yes": 1881,
+    "planning_areas_with_carparks": 32,
+    "unassigned_to_planning_area": 0,
+    "dataset_last_updated": "2026-10-08"
+  },
+  "ev": {
+    "charging_points": 11489,
+    "chargers": 9279,
+    "operators": 29,
+    "points_in_mscp_building": 1828,
+    "points_within_radius_of_an_hdb_carpark": 8175,
+    "carparks_with_points_within_radius": 2036,
+    "radius_m": 100,
+    "address_check": {
+      "mscp_points": 1828,
+      "address_matched": 1783,
+      "matched_carparks": 464,
+      "distance_p50_m": 0.09564435651499217,
+      "distance_p90_m": 0.14496893845341124,
+      "share_within_radius": 0.9966348850252383,
+      "radius_m": 100
+    },
+    "quirks": {
+      "file": "Electric_Vehicle_Charging_Points_Sep 2026.csv",
+      "header": [
+        "EV Charger Registration Code",
+        "operator",
+        "No. of Charging Outlets",
+        "evCpId",
+        "plugType",
+        "charging Speed",
+        "PostalCode",
+        "Block/House No",
+        "Street Name",
+        "Building Name",
+        "Floor No",
+        "Lot No",
+        "Is the charger Yesblicly accessible?",
+        "longitude",
+        "latitude",
+        "Registration Date",
+        "Type of Parking Lot"
+      ],
+      "postal_codes_not_6_digits": 567
+    }
+  },
+  "holidays_in_window": [
+    {
+      "date": "2026-11-08",
+      "day": "Sunday",
+      "holiday": "Deepavali"
+    },
+    {
+      "date": "2026-11-09",
+      "day": "Monday",
+      "holiday": "Deepavali (Observed)"
+    }
+  ],
+  "accessed": {
+    "hdb_carpark_information": "2026-11-18",
+    "planning_area_mp2019": "2026-11-18",
+    "public_holidays_2026": "2026-11-18",
+    "lta_ev_charging_points": "2026-11-18"
+  }
+}

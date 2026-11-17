@@ -1,0 +1,50 @@
+# Alert rules and severity clocks for the post-go-live runbook (ASSUMPTION).
+# Thresholds were set after looking at this study's four weeks of half-hourly snapshots (see the
+# back-test in docs/process/runbook.md): they sit above normal variation and catch the feed-wide
+# degradations seen in the window. In production the feed would be polled every minute, so the
+# "consecutive" counts would be re-set for that cadence and the thresholds re-calibrated in the
+# first month.
+alerts:
+  A1 no snapshot:
+    severity: P1
+    metric: missing_snapshot
+    consecutive: 2
+    text: No snapshot, or an empty one, at two polls in a row
+  A2 completeness drop:
+    severity: P2
+    metric: completeness
+    below: 0.91
+    consecutive: 2
+    text: Fewer than 91% of master-list electronic car parks present at two polls in a row
+  A3 feed-wide staleness:
+    severity: P2
+    metric: stale_share
+    above: 0.05
+    consecutive: 3
+    text: More than 5% of reporting car parks stale at three polls in a row
+  A4 slow updates:
+    severity: P3
+    metric: lag_p95_min
+    above: 60
+    consecutive: 3
+    text: The 95th-percentile update age above 60 minutes at three polls in a row
+
+carpark_rules:
+  text: Each car park that turns dead, flat and dead, frozen count or invalid capacity gets one P3 ticket (story S-07)
+
+severity:
+  P1:
+    meaning: Feed missing or unusable for everyone
+    acknowledge: 15 minutes, any time
+    restore: 4 hours
+    who: Duty operations-technology analyst, vendor on-call engineer
+  P2:
+    meaning: Feed degraded for many car parks at once
+    acknowledge: 1 hour in operating hours
+    restore: 1 business day
+    who: Duty analyst, vendor helpdesk
+  P3:
+    meaning: One car park's count is wrong, stuck or missing
+    acknowledge: 1 business day
+    restore: 5 business days
+    who: Operations-technology analyst, vendor field team

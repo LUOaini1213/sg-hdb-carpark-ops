@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vendor requirements backlog",
+  "type": "object",
+  "required": ["meta", "epics", "stories"],
+  "additionalProperties": false,
+  "$defs": {
+    "storyId": {"type": "string", "pattern": "^S-[0-9]{2}$"},
+    "text": {"type": "string", "minLength": 3},
+    "check": {
+      "type": "object", "required": ["ok", "note"], "additionalProperties": false,
+      "properties": {"ok": {"type": "boolean"}, "note": {"type": "string", "minLength": 5}}
+    }
+  },
+  "properties": {
+    "meta": {
+      "type": "object", "required": ["estimate_scale", "releases"],
+      "properties": {
+        "estimate_scale": {"type": "array", "items": {"type": "integer"}},
+        "releases": {"type": "object", "patternProperties": {"^R[0-9]$": {"$ref": "#/$defs/text"}}, "additionalProperties": false}
+      }
+    },
+    "epics": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "object", "required": ["id", "name", "goal"], "additionalProperties": false,
+                "properties": {"id": {"type": "string", "pattern": "^E[0-9]$"}, "name": {"$ref": "#/$defs/text"},
+                               "goal": {"$ref": "#/$defs/text"}}}
+    },
+    "stories": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "epic", "title", "as_a", "i_want", "so_that", "moscow", "release", "estimate", "depends_on",
+                     "source", "executable", "invest"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/storyId"},
+          "epic": {"type": "string", "pattern": "^E[0-9]$"},
+          "title": {"$ref": "#/$defs/text"},
+          "as_a": {"$ref": "#/$defs/text"},
+          "i_want": {"$ref": "#/$defs/text"},
+          "so_that": {"$ref": "#/$defs/text"},
+          "moscow": {"enum": ["Must", "Should", "Could", "Won't"]},
+          "release": {"type": "string", "pattern": "^R[0-9]$"},
+          "estimate": {"type": "object", "required": ["points", "rationale"], "additionalProperties": false,
+                       "properties": {"points": {"enum": [1, 2, 3, 5, 8, 13]}, "rationale": {"type": "string", "minLength": 10}}},
+          "depends_on": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/storyId"}},
+          "source": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "executable": {"type": "boolean"},
+          "invest": {"type": "object", "required": ["independent", "negotiable", "valuable", "estimable", "small", "testable"],
+                     "additionalProperties": false,
+                     "properties": {"independent": {"$ref": "#/$defs/check"}, "negotiable": {"$ref": "#/$defs/check"},
+                                    "valuable": {"$ref": "#/$defs/check"}, "estimable": {"$ref": "#/$defs/check"},
+                                    "small": {"$ref": "#/$defs/check"}, "testable": {"$ref": "#/$defs/check"}}}
+        }
+      }
+    }
+  }
+}

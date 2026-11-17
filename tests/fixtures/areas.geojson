@@ -1,0 +1,10 @@
+{"type": "FeatureCollection", "features": [
+{"type": "Feature", "properties": {"PLN_AREA_N": "AREA A", "REGION_N": "REGION ONE"},
+ "geometry": {"type": "Polygon", "coordinates": [
+   [[103.80, 1.30], [103.85, 1.30], [103.85, 1.35], [103.80, 1.35], [103.80, 1.30]],
+   [[103.82, 1.32], [103.83, 1.32], [103.83, 1.33], [103.82, 1.33], [103.82, 1.32]]]}},
+{"type": "Feature", "properties": {"PLN_AREA_N": "AREA B", "REGION_N": "REGION TWO"},
+ "geometry": {"type": "MultiPolygon", "coordinates": [
+   [[[103.90, 1.30], [103.95, 1.30], [103.95, 1.35], [103.90, 1.35], [103.90, 1.30]]],
+   [[[103.60, 1.40], [103.65, 1.40], [103.65, 1.45], [103.60, 1.45], [103.60, 1.40]]]]}}
+]}

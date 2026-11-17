@@ -1,0 +1,127 @@
+# Provenance of every input, labelled. Rendered into the README's provenance table.
+#   REAL          published by a public body and used as published (source ids in inputs/sources.yaml)
+#   DERIVED       computed in this repository from REAL inputs
+#   ASSUMPTION    the author's choice or judgement, stated so it can be challenged
+#   ILLUSTRATIVE  shows how something could work; not a description of any organisation's practice
+#   SYNTHETIC     made up for tests
+items:
+  - input: Car park availability snapshots
+    label: REAL
+    source: "D1, sampled every 30 minutes for four weeks"
+    used_for: "Data quality, utilisation, forecast"
+  - input: HDB car park master list
+    label: REAL
+    source: D2
+    used_for: "Coverage check, car park type, location"
+  - input: Planning area boundaries
+    label: REAL
+    source: D3
+    used_for: Town-level profiles (planning area as town proxy)
+  - input: Public holidays
+    label: REAL
+    source: D4
+    used_for: Weekday versus weekend and holiday
+  - input: Public EV charging points
+    label: REAL
+    source: L1
+    used_for: Charging gap in the siting screen
+  - input: "Short-term charges, Central Area and peak-hour car park lists"
+    label: REAL
+    source: H1
+    used_for: "Peak-hour car park comparison, process context"
+  - input: Electronic parking and Parking@HDB pilot list
+    label: REAL
+    source: "H2, H3"
+    used_for: "Feed context, pilot car parks' presence in the feed"
+  - input: "Season parking rules, booking days and rates"
+    label: REAL
+    source: H4 to H7
+    used_for: Season parking As-Is and pain points
+  - input: BPMN schemas
+    label: REAL
+    source: O3
+    used_for: Process model validation
+  - input: WGS84 coordinates of car parks
+    label: DERIVED
+    source: SVY21 inverse projection of D2
+    used_for: Maps and distances
+  - input: Planning area of each car park
+    label: DERIVED
+    source: "Point in polygon, D2 and D3"
+    used_for: Town-level profiles
+  - input: Charging points near each car park
+    label: DERIVED
+    source: "Great-circle distance, D2 and L1"
+    used_for: Siting screen
+  - input: "Record flags, flat-line runs, feed health classes"
+    label: DERIVED
+    source: D1 with the contract's thresholds
+    used_for: "Data-quality findings, runbook back-test"
+  - input: Occupancy profiles and car park classes
+    label: DERIVED
+    source: Valid D1 records
+    used_for: "Utilisation findings, siting screen"
+  - input: Next-hour forecasts and errors
+    label: DERIVED
+    source: "Valid D1 records, time-ordered split"
+    used_for: Forecast validation
+  - input: Siting scores and ranks
+    label: DERIVED
+    source: Derived car park metrics and charging-point counts
+    used_for: Shortlist and sensitivity
+  - input: Data-contract thresholds
+    label: ASSUMPTION
+    source: contracts/carpark_availability.yaml
+    used_for: Every data-quality rule
+  - input: Service-level targets
+    label: ASSUMPTION
+    source: contracts/carpark_availability.yaml
+    used_for: Comparison with observed baselines
+  - input: Utilisation thresholds and time windows
+    label: ASSUMPTION
+    source: inputs/analysis.yaml
+    used_for: Saturated and under-used classes
+  - input: Forecast horizon and split date
+    label: ASSUMPTION
+    source: inputs/analysis.yaml
+    used_for: Forecast validation
+  - input: "Siting criteria, weights, type suitability, radius"
+    label: ASSUMPTION
+    source: inputs/analysis.yaml
+    used_for: Siting screen
+  - input: Alert thresholds and severity clocks
+    label: ASSUMPTION
+    source: inputs/runbook.yaml
+    used_for: Runbook
+  - input: KPI targets
+    label: ASSUMPTION
+    source: inputs/kpis.yaml
+    used_for: KPI table
+  - input: "Story points, priorities and release grouping"
+    label: ASSUMPTION
+    source: backlog/stories.yaml
+    used_for: Vendor requirements
+  - input: Implementation plan durations
+    label: ASSUMPTION
+    source: docs/process/implementation-plan.md
+    used_for: Plan and milestones
+  - input: Feed-fault As-Is process
+    label: ILLUSTRATIVE
+    source: "No public description exists; generic assumed process"
+    used_for: Pain points F1 to F5 and the To-Be design
+  - input: Back-office steps in the season parking As-Is
+    label: ILLUSTRATIVE
+    source: "Assumed; only the motorist side is public"
+    used_for: Season parking As-Is diagram
+  - input: To-Be processes
+    label: ILLUSTRATIVE
+    source: Author's proposal
+    used_for: Requirements and KPIs
+  - input: "Roles, RACI and meeting cadence"
+    label: ILLUSTRATIVE
+    source: Generic project roles
+    used_for: Implementation plan and runbook
+  - input: Test fixtures
+    label: SYNTHETIC
+    source: "Hand-made snapshots, series and polygons in tests/"
+    used_for: Offline tests only

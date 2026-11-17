@@ -1,0 +1,46 @@
+# Facts read on hdb.gov.sg pages (REAL). Read in a browser on 2026-11-18; the pages render
+# their content with JavaScript. Each block names its page in DATA_SOURCES.md (H1-H6).
+# Only facts used by the analysis or the process package are transcribed.
+
+accessed: "2026-11-18"
+
+short_term:                     # H1, page last updated 24 July 2026
+  car_per_half_hour_outside_central: 0.60
+  car_per_half_hour_central_day: 1.20      # 7:00am to 5:00pm, Monday to Saturday
+  car_per_half_hour_central_other: 0.60
+  night_cap: 5                             # 10:30pm to 7:00am, car parks with the Night Parking Scheme
+  whole_day_cap_outside_central: 12
+  whole_day_cap_central: 20
+  central_area_carparks: [ACB, BBB, BRB1, CY, DUXM, HLM, KAB, KAM, KAS, PRM, SLS, SR1, SR2, TPM, UCS, WCB]
+  peak_hour_charge_carparks: [ACB, CY, SE21, SE22, SE24, MP14, MP15, MP16, HG9, HG9T, HG15, HG16]
+
+electronic_parking:             # H2, page last updated 12 September 2025
+  charging_basis: per minute, deducted from the CashCard in the in-vehicle unit on exit
+  grace_period_min: 15
+
+parking_at_hdb_pilot:           # H3, page last updated 24 July 2026
+  description: Barrier-free entry with licence-plate cameras, lot-level light indicators, app payment
+  carparks: [PL80, PL81, PL82, PL83, PL72, PL74, K7, KM4]
+
+season_parking:                 # H4 (apply, last updated 31 July 2026), H5 (renew, 29 September 2025), H6 (terminate, 24 July 2026), H7 (transfer, 29 September 2025)
+  channels: [e-Service via HDB InfoWEB, MyHDB mobile app, AXS payment channels, GIRO, recurring credit-card payment]
+  new_application_payment: [credit card, direct debit]
+  popular_carpark_documents: [Business Registration Certificate, Letter from Company, Letter from taxi organisation]
+  high_occupancy_booking_day:   # day of the month each priority group may start booking
+    priority_1: 1
+    priority_2: 18
+    priority_3: 21
+  auto_renewal_deduction_day: 18
+  giro_rebate: 0.02
+  sold_by: calendar month, in advance; full month rate on renewal
+  expiry_rule: An expired season holder may not use season lots and pays short-term charges
+  termination_refund: Computed from the day after the request; pro-rated first purchase cannot be terminated early
+  refund_modes: [PayNow (immediate), interbank transfer (within 2 weeks)]
+  temporary_transfer_max_days: 31
+  monthly_car_rates:            # Tier 1 = resident's first car; Tier 2 = subsequent cars and non-residents
+    rest_of_island_surface: {tier1: 80, tier2: 90}
+    rest_of_island_sheltered: {tier1: 110, tier2: 120}
+    designated_area_surface: {tier1: 80, tier2: 150}
+    designated_area_sheltered: {tier1: 110, tier2: 170}
+    restricted_zone_surface: {tier1: 80, tier2: 165}
+    restricted_zone_sheltered: {tier1: 110, tier2: 190}

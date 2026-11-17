@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "name": "car parks frozen for the whole window",
+      "pipeline": 163,
+      "independent": 163,
+      "note": "same definition",
+      "abs_diff": 0.0
+    },
+    {
+      "name": "weekday night occupancy",
+      "pipeline": 0.512138,
+      "independent": 0.5121381899157171,
+      "note": "same filters, written again",
+      "abs_diff": 1.8991571715254452e-07
+    },
+    {
+      "name": "weekday midday occupancy",
+      "pipeline": 0.297068,
+      "independent": 0.29706781735671145,
+      "note": "same filters, written again",
+      "abs_diff": 1.8264328854877832e-07
+    },
+    {
+      "name": "persistence MAE, test week",
+      "pipeline": 9.296053,
+      "independent": 9.299740368794733,
+      "note": "all healthy car parks and every pair with both readings; the pipeline also requires the seasonal baseline",
+      "abs_diff": 0.0036873687947327483
+    }
+  ],
+  "persistence_pairs_independent": 573216
+}

@@ -1,0 +1,56 @@
+{
+  "bpmn": {
+    "files": 4,
+    "errors": 0,
+    "models": {
+      "feed-fault-as-is": {
+        "tasks": 9,
+        "gateways": 2,
+        "pools": 3,
+        "annotations": 5
+      },
+      "feed-fault-to-be": {
+        "tasks": 13,
+        "gateways": 6,
+        "pools": 4,
+        "annotations": 5
+      },
+      "season-parking-as-is": {
+        "tasks": 11,
+        "gateways": 7,
+        "pools": 3,
+        "annotations": 5
+      },
+      "season-parking-to-be": {
+        "tasks": 8,
+        "gateways": 4,
+        "pools": 2,
+        "annotations": 4
+      }
+    }
+  },
+  "backlog": {
+    "stories": 16,
+    "epics": 4,
+    "lint_errors": 0,
+    "points": 55,
+    "by_moscow": {
+      "Must": 6,
+      "Should": 8,
+      "Could": 2
+    },
+    "by_release": {
+      "R1": 6,
+      "R2": 6,
+      "R3": 4
+    },
+    "executable_stories": 6
+  },
+  "scenarios": {
+    "total": 31,
+    "executable": 16,
+    "spec": 15,
+    "executable_runs": 26,
+    "feature_files": 7
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "horizon_min": 60,
+  "split": "2026-11-09T00:00:00",
+  "train_days": 21,
+  "test_days": 7,
+  "carparks": 1717,
+  "alpha": 0.991406,
+  "metrics": {
+    "persistence": {
+      "mae": 9.296053,
+      "rmse": 15.649809,
+      "bias": 0.009792,
+      "mae_share_of_capacity": 0.037562,
+      "within_5_lots": 0.522311
+    },
+    "seasonal_naive": {
+      "mae": 12.251008,
+      "rmse": 24.304053,
+      "bias": 3.107007,
+      "mae_share_of_capacity": 0.051648,
+      "within_5_lots": 0.459488
+    },
+    "profile_delta": {
+      "mae": 4.938392,
+      "rmse": 7.876147,
+      "bias": 0.050945,
+      "mae_share_of_capacity": 0.02631,
+      "within_5_lots": 0.660178
+    },
+    "n_pairs": 557786
+  },
+  "skill_vs_persistence": 0.468765,
+  "skill_vs_seasonal": 0.596899,
+  "test_days_model_beats_persistence": 7,
+  "test_days_scored": 7,
+  "biggest_gain_sod": 14,
+  "biggest_gain_time": "07:00",
+  "persistence_worst_time": "07:00",
+  "persistence_worst_mae": 23.221432,
+  "profile_delta_mae_at_persistence_worst": 5.333786,
+  "model_worse_than_persistence_slots": 0,
+  "biggest_gain_lots": 17.887645
+}

@@ -1,0 +1,425 @@
+{
+  "night_label": "00:00-05:59",
+  "min_area_carparks": 10,
+  "underuse_percentile": 95,
+  "round_thousand_capacity": {
+    "carparks": [
+      "PM15",
+      "PM2",
+      "TBL"
+    ],
+    "value": 1000,
+    "occ_p95_max": 0.011
+  },
+  "valid_car_records": 2268636,
+  "carparks_analysed": 1706,
+  "carparks_classified": 1638,
+  "overall": {
+    "weekday_night": 0.512138,
+    "weekday_midday": 0.297068,
+    "weekday_min": 0.287202,
+    "weekday_min_time": "14:00",
+    "weekday_max": 0.517613,
+    "weekday_max_time": "04:00",
+    "weekend_midday": 0.391637,
+    "weekend_night": 0.498225,
+    "weekday_all_day": 0.397978,
+    "weekend_all_day": 0.443604
+  },
+  "by_type": [
+    {
+      "car_park_type": "MULTI-STOREY CAR PARK",
+      "carparks": 884,
+      "night_weekday": 0.474448,
+      "midday_weekday": 0.24863,
+      "midday_weekend": 0.335651
+    },
+    {
+      "car_park_type": "SURFACE CAR PARK",
+      "carparks": 760,
+      "night_weekday": 0.591842,
+      "midday_weekday": 0.390097,
+      "midday_weekend": 0.501439
+    },
+    {
+      "car_park_type": "BASEMENT CAR PARK",
+      "carparks": 34,
+      "night_weekday": 0.53161,
+      "midday_weekday": 0.374752,
+      "midday_weekend": 0.474194
+    },
+    {
+      "car_park_type": "SURFACE/MULTI-STOREY CAR PARK",
+      "carparks": 11,
+      "night_weekday": 0.092507,
+      "midday_weekday": 0.382694,
+      "midday_weekend": 0.377774
+    },
+    {
+      "car_park_type": "COVERED CAR PARK",
+      "carparks": 9,
+      "night_weekday": 0.721604,
+      "midday_weekday": 0.340872,
+      "midday_weekend": 0.464461
+    },
+    {
+      "car_park_type": "MECHANISED AND SURFACE CAR PARK",
+      "carparks": 2,
+      "night_weekday": 0.398512,
+      "midday_weekday": 0.421775,
+      "midday_weekend": 0.468573
+    },
+    {
+      "car_park_type": "MECHANISED CAR PARK",
+      "carparks": 1,
+      "night_weekday": 0.184064,
+      "midday_weekday": 0.305702,
+      "midday_weekend": 0.355556
+    },
+    {
+      "car_park_type": "NOT IN MASTER LIST",
+      "carparks": 0,
+      "night_weekday": 0.054417,
+      "midday_weekday": 0.22104,
+      "midday_weekend": 0.172767
+    }
+  ],
+  "by_planning_area": [
+    {
+      "planning_area": "BUKIT BATOK",
+      "carparks": 65,
+      "lots": 24858.0,
+      "night_weekday": 0.611942,
+      "midday_weekday": 0.322617,
+      "saturated": 0,
+      "underused": 9
+    },
+    {
+      "planning_area": "PUNGGOL",
+      "carparks": 85,
+      "lots": 35199.0,
+      "night_weekday": 0.568588,
+      "midday_weekday": 0.2649,
+      "saturated": 0,
+      "underused": 20
+    },
+    {
+      "planning_area": "YISHUN",
+      "carparks": 88,
+      "lots": 36072.0,
+      "night_weekday": 0.564148,
+      "midday_weekday": 0.300679,
+      "saturated": 1,
+      "underused": 16
+    },
+    {
+      "planning_area": "TENGAH",
+      "carparks": 20,
+      "lots": 8067.0,
+      "night_weekday": 0.563885,
+      "midday_weekday": 0.259904,
+      "saturated": 0,
+      "underused": 4
+    },
+    {
+      "planning_area": "TOA PAYOH",
+      "carparks": 78,
+      "lots": 23914.0,
+      "night_weekday": 0.555775,
+      "midday_weekday": 0.369128,
+      "saturated": 1,
+      "underused": 15
+    },
+    {
+      "planning_area": "TAMPINES",
+      "carparks": 139,
+      "lots": 48407.0,
+      "night_weekday": 0.554678,
+      "midday_weekday": 0.300306,
+      "saturated": 0,
+      "underused": 28
+    },
+    {
+      "planning_area": "GEYLANG",
+      "carparks": 53,
+      "lots": 12063.0,
+      "night_weekday": 0.550399,
+      "midday_weekday": 0.407888,
+      "saturated": 1,
+      "underused": 8
+    },
+    {
+      "planning_area": "NOVENA",
+      "carparks": 19,
+      "lots": 3571.0,
+      "night_weekday": 0.541846,
+      "midday_weekday": 0.425802,
+      "saturated": 0,
+      "underused": 2
+    },
+    {
+      "planning_area": "ANG MO KIO",
+      "carparks": 76,
+      "lots": 22716.0,
+      "night_weekday": 0.528152,
+      "midday_weekday": 0.372307,
+      "saturated": 1,
+      "underused": 13
+    },
+    {
+      "planning_area": "SENGKANG",
+      "carparks": 72,
+      "lots": 31584.0,
+      "night_weekday": 0.519408,
+      "midday_weekday": 0.243869,
+      "saturated": 0,
+      "underused": 24
+    },
+    {
+      "planning_area": "BISHAN",
+      "carparks": 41,
+      "lots": 13964.0,
+      "night_weekday": 0.519001,
+      "midday_weekday": 0.346943,
+      "saturated": 2,
+      "underused": 13
+    },
+    {
+      "planning_area": "JURONG EAST",
+      "carparks": 55,
+      "lots": 15687.0,
+      "night_weekday": 0.516925,
+      "midday_weekday": 0.348007,
+      "saturated": 0,
+      "underused": 11
+    },
+    {
+      "planning_area": "PASIR RIS",
+      "carparks": 53,
+      "lots": 21364.0,
+      "night_weekday": 0.514229,
+      "midday_weekday": 0.268713,
+      "saturated": 0,
+      "underused": 11
+    },
+    {
+      "planning_area": "HOUGANG",
+      "carparks": 84,
+      "lots": 31917.0,
+      "night_weekday": 0.513725,
+      "midday_weekday": 0.300732,
+      "saturated": 0,
+      "underused": 19
+    },
+    {
+      "planning_area": "BEDOK",
+      "carparks": 91,
+      "lots": 31235.0,
+      "night_weekday": 0.511426,
+      "midday_weekday": 0.334201,
+      "saturated": 0,
+      "underused": 20
+    },
+    {
+      "planning_area": "SERANGOON",
+      "carparks": 37,
+      "lots": 10878.0,
+      "night_weekday": 0.507759,
+      "midday_weekday": 0.365333,
+      "saturated": 0,
+      "underused": 7
+    },
+    {
+      "planning_area": "CHOA CHU KANG",
+      "carparks": 87,
+      "lots": 37480.0,
+      "night_weekday": 0.501512,
+      "midday_weekday": 0.237383,
+      "saturated": 1,
+      "underused": 25
+    },
+    {
+      "planning_area": "WOODLANDS",
+      "carparks": 130,
+      "lots": 51263.0,
+      "night_weekday": 0.496441,
+      "midday_weekday": 0.260699,
+      "saturated": 5,
+      "underused": 46
+    },
+    {
+      "planning_area": "KALLANG",
+      "carparks": 62,
+      "lots": 14220.0,
+      "night_weekday": 0.494358,
+      "midday_weekday": 0.423544,
+      "saturated": 0,
+      "underused": 11
+    },
+    {
+      "planning_area": "BUKIT PANJANG",
+      "carparks": 66,
+      "lots": 29539.0,
+      "night_weekday": 0.490719,
+      "midday_weekday": 0.235348,
+      "saturated": 0,
+      "underused": 22
+    },
+    {
+      "planning_area": "CLEMENTI",
+      "carparks": 27,
+      "lots": 8263.0,
+      "night_weekday": 0.488712,
+      "midday_weekday": 0.386315,
+      "saturated": 0,
+      "underused": 6
+    },
+    {
+      "planning_area": "JURONG WEST",
+      "carparks": 120,
+      "lots": 51243.0,
+      "night_weekday": 0.479964,
+      "midday_weekday": 0.235349,
+      "saturated": 1,
+      "underused": 38
+    },
+    {
+      "planning_area": "QUEENSTOWN",
+      "carparks": 25,
+      "lots": 5855.0,
+      "night_weekday": 0.4277,
+      "midday_weekday": 0.363142,
+      "saturated": 0,
+      "underused": 7
+    },
+    {
+      "planning_area": "ROCHOR",
+      "carparks": 12,
+      "lots": 1345.0,
+      "night_weekday": 0.424627,
+      "midday_weekday": 0.75088,
+      "saturated": 0,
+      "underused": 0
+    },
+    {
+      "planning_area": "SEMBAWANG",
+      "carparks": 50,
+      "lots": 23782.0,
+      "night_weekday": 0.397681,
+      "midday_weekday": 0.188707,
+      "saturated": 0,
+      "underused": 37
+    },
+    {
+      "planning_area": "BUKIT MERAH",
+      "carparks": 47,
+      "lots": 15783.0,
+      "night_weekday": 0.375367,
+      "midday_weekday": 0.340006,
+      "saturated": 0,
+      "underused": 14
+    }
+  ],
+  "classification": {
+    "saturated": 14,
+    "underused": 432,
+    "normal": 1192,
+    "insufficient": 15,
+    "small": 53,
+    "min_capacity": 10,
+    "saturated_examples": [
+      {
+        "carpark": "TP48",
+        "share_ge_saturation": 0.818939,
+        "capacity": 21.0,
+        "night_occ": 1.0
+      },
+      {
+        "carpark": "JS1L",
+        "share_ge_saturation": 0.719403,
+        "capacity": 10.0,
+        "night_occ": 0.8
+      },
+      {
+        "carpark": "MP16",
+        "share_ge_saturation": 0.696429,
+        "capacity": 22.0,
+        "night_occ": 0.454545
+      },
+      {
+        "carpark": "A20",
+        "share_ge_saturation": 0.695685,
+        "capacity": 83.0,
+        "night_occ": 0.903614
+      },
+      {
+        "carpark": "W20",
+        "share_ge_saturation": 0.666667,
+        "capacity": 376.0,
+        "night_occ": 1.0
+      }
+    ],
+    "underused_examples": [
+      {
+        "carpark": "PM15",
+        "occ_p95": 0.009,
+        "capacity": 1000.0
+      },
+      {
+        "carpark": "TBL",
+        "occ_p95": 0.011,
+        "capacity": 1000.0
+      },
+      {
+        "carpark": "PM2",
+        "occ_p95": 0.011,
+        "capacity": 1000.0
+      },
+      {
+        "carpark": "JS3L",
+        "occ_p95": 0.022388,
+        "capacity": 2010.0
+      },
+      {
+        "carpark": "TM6",
+        "occ_p95": 0.027194,
+        "capacity": 809.0
+      }
+    ],
+    "underused_spare_lots_at_p95": 138136.85,
+    "saturated_lots": 1027.0
+  },
+  "sensitivity": {
+    "saturated_by_occupancy": {
+      "90": 31,
+      "95": 14,
+      "98": 11
+    },
+    "underused_by_p95": {
+      "40": 204,
+      "50": 432,
+      "60": 759
+    }
+  },
+  "if_quality_rules_ignored": {
+    "saturated": 60,
+    "underused": 570,
+    "would_be_wrongly_saturated": 46,
+    "would_be_wrongly_underused": 138,
+    "examples": [
+      "A29",
+      "A30",
+      "A63",
+      "A78",
+      "ACM",
+      "BL22"
+    ]
+  },
+  "peak_hour_charge_carparks": {
+    "listed": 12,
+    "in_analysis": 11,
+    "median_weekday_day_occ": 0.923077,
+    "all_median_weekday_day_occ": 0.317791,
+    "saturated": 1
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "n_mutants": 65,
+  "tests_collected": 133,
+  "first": {
+    "total": 65,
+    "killed": 64,
+    "survivors": [
+      {
+        "id": 63,
+        "file": "scripts/validate_bpmn.py",
+        "original": "if pool_of.get(s) is not None and pool_of.get(s) == pool_of.get(t):",
+        "mutation": "if False:"
+      }
+    ]
+  },
+  "final": {
+    "total": 65,
+    "killed": 65,
+    "survivors": []
+  },
+  "equivalent": [],
+  "files": [
+    "hdbcp/feed.py",
+    "hdbcp/forecast.py",
+    "hdbcp/geo.py",
+    "hdbcp/pipeline.py",
+    "hdbcp/quality.py",
+    "hdbcp/reference.py",
+    "hdbcp/runbook.py",
+    "hdbcp/screening.py",
+    "hdbcp/svy21.py",
+    "hdbcp/utilisation.py",
+    "scripts/build_docs.py",
+    "scripts/lint_backlog.py",
+    "scripts/validate_bpmn.py"
+  ]
+}

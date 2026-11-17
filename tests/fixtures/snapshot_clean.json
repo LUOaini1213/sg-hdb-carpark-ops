@@ -1,0 +1,4 @@
+{"items":[{"timestamp":"2026-11-10T08:00:36+08:00","carpark_data":[
+{"carpark_info":[{"total_lots":"105","lot_type":"C","lots_available":"40"}],"carpark_number":"HE12","update_datetime":"2026-11-10T07:58:45"},
+{"carpark_info":[{"total_lots":"44","lot_type":"C","lots_available":"3"},{"total_lots":"12","lot_type":"Y","lots_available":"5"}],"carpark_number":"A88","update_datetime":"2026-11-10T07:59:00"}
+]}]}

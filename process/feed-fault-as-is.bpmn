@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="defs_feed_fault_as_is" targetNamespace="https://github.com/LUOaini1213/sg-hdb-carpark-ops"
+                  exporter="scripts/build_bpmn.py" exporterVersion="1.0">
+  <bpmn:collaboration id="collab_feed_fault_as_is">
+    <bpmn:documentation>As-Is (illustrative, assumed): a car park reports wrong availability counts. Independent desk-study model; not produced with or for HDB.</bpmn:documentation>
+    <bpmn:participant id="pool_public" name="Motorists and parking-app users"/>
+    <bpmn:participant id="pool_ops" name="Car park operations (assumed)" processRef="proc_ops"/>
+    <bpmn:participant id="pool_vendor" name="Counting-system vendor (assumed)" processRef="proc_vendor"/>
+    <bpmn:messageFlow id="m1" name="Complaint" sourceRef="pool_public" targetRef="start"/>
+    <bpmn:messageFlow id="m2" name="Fault report" sourceRef="t_email" targetRef="v_start"/>
+    <bpmn:messageFlow id="m3" name="Repair notice" sourceRef="v_reply" targetRef="t_wait"/>
+  </bpmn:collaboration>
+  <bpmn:process id="proc_ops" name="Car park operations (assumed)" isExecutable="false">
+    <bpmn:laneSet id="ls_proc_ops">
+      <bpmn:lane id="lane_officer" name="Operations officer">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_log</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g_wrong</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_nofault</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_email</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_wait</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_recheck</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g_fixed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_close</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Complaint: count looks wrong">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="med_start"/>
+    </bpmn:startEvent>
+    <bpmn:userTask id="t_log" name="Log case in email or spreadsheet">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="t_check" name="Check the car park on site or by phone">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:exclusiveGateway id="g_wrong" name="Count really wrong?">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="end_nofault" name="Closed: no fault found">
+      <bpmn:incoming>f5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="t_email" name="Email vendor helpdesk">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="t_wait" name="Wait for vendor reply">
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:manualTask id="t_recheck" name="Re-check counts on site">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:exclusiveGateway id="g_fixed" name="Fixed?">
+      <bpmn:incoming>f8</bpmn:incoming>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_close" name="Update case log">
+      <bpmn:incoming>f9</bpmn:incoming>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="end" name="Case closed">
+      <bpmn:incoming>f11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="t_log"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="t_log" targetRef="t_check"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="t_check" targetRef="g_wrong"/>
+    <bpmn:sequenceFlow id="f4" name="Yes" sourceRef="g_wrong" targetRef="t_email"/>
+    <bpmn:sequenceFlow id="f5" name="No" sourceRef="g_wrong" targetRef="end_nofault"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="t_email" targetRef="t_wait"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="t_wait" targetRef="t_recheck"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="t_recheck" targetRef="g_fixed"/>
+    <bpmn:sequenceFlow id="f9" name="Yes" sourceRef="g_fixed" targetRef="t_close"/>
+    <bpmn:sequenceFlow id="f10" name="No" sourceRef="g_fixed" targetRef="t_email"/>
+    <bpmn:sequenceFlow id="f11" sourceRef="t_close" targetRef="end"/>
+    <bpmn:textAnnotation id="a1"><bpmn:text>F1: detection waits for a complaint</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a1" sourceRef="a1" targetRef="start"/>
+    <bpmn:textAnnotation id="a2"><bpmn:text>F2: no shared case record</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a2" sourceRef="a2" targetRef="t_log"/>
+    <bpmn:textAnnotation id="a3"><bpmn:text>F3: wrong counts stay published</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a3" sourceRef="a3" targetRef="t_wait"/>
+    <bpmn:textAnnotation id="a4"><bpmn:text>F4: each fix needs another visit to verify</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a4" sourceRef="a4" targetRef="t_recheck"/>
+    <bpmn:textAnnotation id="a5"><bpmn:text>F5: no timestamps, so no MTTR</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a5" sourceRef="a5" targetRef="t_close"/>
+  </bpmn:process>
+  <bpmn:process id="proc_vendor" name="Counting-system vendor (assumed)" isExecutable="false">
+    <bpmn:laneSet id="ls_proc_vendor">
+      <bpmn:lane id="lane_vendor" name="Helpdesk and field technician">
+        <bpmn:flowNodeRef>v_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>v_schedule</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>v_repair</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>v_reply</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>v_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="v_start" name="Fault email received">
+      <bpmn:outgoing>v1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="med_v_start"/>
+    </bpmn:startEvent>
+    <bpmn:userTask id="v_schedule" name="Schedule a site visit">
+      <bpmn:incoming>v1</bpmn:incoming>
+      <bpmn:outgoing>v2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="v_repair" name="Repair or reset counter on site">
+      <bpmn:incoming>v2</bpmn:incoming>
+      <bpmn:outgoing>v3</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:sendTask id="v_reply" name="Email operations: repaired">
+      <bpmn:incoming>v3</bpmn:incoming>
+      <bpmn:outgoing>v4</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="v_end" name="Job closed">
+      <bpmn:incoming>v4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="v1" sourceRef="v_start" targetRef="v_schedule"/>
+    <bpmn:sequenceFlow id="v2" sourceRef="v_schedule" targetRef="v_repair"/>
+    <bpmn:sequenceFlow id="v3" sourceRef="v_repair" targetRef="v_reply"/>
+    <bpmn:sequenceFlow id="v4" sourceRef="v_reply" targetRef="v_end"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="dia_feed_fault_as_is" name="As-Is (illustrative, assumed): a car park reports wrong availability counts">
+    <bpmndi:BPMNPlane id="plane_feed_fault_as_is" bpmnElement="collab_feed_fault_as_is">
+      <bpmndi:BPMNShape id="pool_public_di" bpmnElement="pool_public" isHorizontal="true"><dc:Bounds x="20" y="20" width="2040" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pool_ops_di" bpmnElement="pool_ops" isHorizontal="true"><dc:Bounds x="20" y="104" width="2040" height="296"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pool_vendor_di" bpmnElement="pool_vendor" isHorizontal="true"><dc:Bounds x="20" y="434" width="2040" height="186"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_officer_di" bpmnElement="lane_officer" isHorizontal="true"><dc:Bounds x="50" y="104" width="2010" height="296"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_vendor_di" bpmnElement="lane_vendor" isHorizontal="true"><dc:Bounds x="50" y="434" width="2010" height="186"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="135" y="184" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_log_di" bpmnElement="t_log"><dc:Bounds x="245" y="166" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_check_di" bpmnElement="t_check"><dc:Bounds x="395" y="166" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_wrong_di" bpmnElement="g_wrong" isMarkerVisible="true"><dc:Bounds x="578" y="177" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_nofault_di" bpmnElement="end_nofault"><dc:Bounds x="735" y="294" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_email_di" bpmnElement="t_email"><dc:Bounds x="695" y="166" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_wait_di" bpmnElement="t_wait"><dc:Bounds x="1295" y="166" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_recheck_di" bpmnElement="t_recheck"><dc:Bounds x="1445" y="166" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_fixed_di" bpmnElement="g_fixed" isMarkerVisible="true"><dc:Bounds x="1628" y="177" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_close_di" bpmnElement="t_close"><dc:Bounds x="1745" y="166" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end"><dc:Bounds x="1935" y="184" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_start_di" bpmnElement="v_start"><dc:Bounds x="735" y="514" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_schedule_di" bpmnElement="v_schedule"><dc:Bounds x="845" y="496" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_repair_di" bpmnElement="v_repair"><dc:Bounds x="995" y="496" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_reply_di" bpmnElement="v_reply"><dc:Bounds x="1145" y="496" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="v_end_di" bpmnElement="v_end"><dc:Bounds x="1335" y="514" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a1_di" bpmnElement="a1"><dc:Bounds x="159" y="130" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a2_di" bpmnElement="a2"><dc:Bounds x="309" y="112" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a3_di" bpmnElement="a3"><dc:Bounds x="1359" y="112" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a4_di" bpmnElement="a4"><dc:Bounds x="1509" y="112" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a5_di" bpmnElement="a5"><dc:Bounds x="1809" y="112" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="171" y="202"/>
+        <di:waypoint x="245" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="361" y="202"/>
+        <di:waypoint x="395" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="511" y="202"/>
+        <di:waypoint x="578" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="628" y="202"/>
+        <di:waypoint x="695" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="603" y="227"/>
+        <di:waypoint x="603" y="312"/>
+        <di:waypoint x="735" y="312"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="811" y="202"/>
+        <di:waypoint x="1295" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7">
+        <di:waypoint x="1411" y="202"/>
+        <di:waypoint x="1445" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8">
+        <di:waypoint x="1561" y="202"/>
+        <di:waypoint x="1628" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9">
+        <di:waypoint x="1678" y="202"/>
+        <di:waypoint x="1745" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10">
+        <di:waypoint x="1653" y="227"/>
+        <di:waypoint x="1653" y="260"/>
+        <di:waypoint x="753" y="260"/>
+        <di:waypoint x="753" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11">
+        <di:waypoint x="1861" y="202"/>
+        <di:waypoint x="1935" y="202"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="v1_di" bpmnElement="v1">
+        <di:waypoint x="771" y="532"/>
+        <di:waypoint x="845" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="v2_di" bpmnElement="v2">
+        <di:waypoint x="961" y="532"/>
+        <di:waypoint x="995" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="v3_di" bpmnElement="v3">
+        <di:waypoint x="1111" y="532"/>
+        <di:waypoint x="1145" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="v4_di" bpmnElement="v4">
+        <di:waypoint x="1261" y="532"/>
+        <di:waypoint x="1335" y="532"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m1_di" bpmnElement="m1">
+        <di:waypoint x="153" y="70"/>
+        <di:waypoint x="153" y="184"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m2_di" bpmnElement="m2">
+        <di:waypoint x="753" y="238"/>
+        <di:waypoint x="753" y="514"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m3_di" bpmnElement="m3">
+        <di:waypoint x="1203" y="496"/>
+        <di:waypoint x="1203" y="367"/>
+        <di:waypoint x="1353" y="367"/>
+        <di:waypoint x="1353" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a1_di" bpmnElement="as_a1">
+        <di:waypoint x="159" y="168"/>
+        <di:waypoint x="159" y="184"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a2_di" bpmnElement="as_a2">
+        <di:waypoint x="309" y="150"/>
+        <di:waypoint x="309" y="166"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a3_di" bpmnElement="as_a3">
+        <di:waypoint x="1359" y="150"/>
+        <di:waypoint x="1359" y="166"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a4_di" bpmnElement="as_a4">
+        <di:waypoint x="1509" y="150"/>
+        <di:waypoint x="1509" y="166"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a5_di" bpmnElement="as_a5">
+        <di:waypoint x="1809" y="150"/>
+        <di:waypoint x="1809" y="166"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: BPMN files match their generator
+        run: python scripts/build_bpmn.py --check
+      - name: BPMN 2.0 XSD validation and model lint
+        run: python scripts/validate_bpmn.py
+      - name: Backlog schema, INVEST lint and Gherkin parse
+        run: python scripts/lint_backlog.py
+      - name: Offline stage rebuilds screening, runbook back-test and process checks from committed tables
+        run: python -m hdbcp.report
+      - name: Generated documents are up to date
+        run: python scripts/build_docs.py --check
+      - name: Tests, including executable acceptance criteria
+        run: python -m pytest -q
+
+  mutation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Every planted bug must make a behavioural test fail
+        run: python scripts/mutate.py --record ci --require-all

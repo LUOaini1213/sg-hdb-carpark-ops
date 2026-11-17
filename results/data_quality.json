@@ -1,0 +1,440 @@
+{
+  "window": {
+    "start": "2026-10-19T00:00:00",
+    "end": "2026-11-15T23:30:00",
+    "step_min": 30,
+    "snapshots_expected": 1344,
+    "snapshots_received": 1344,
+    "snapshots_empty": 0,
+    "api_ts_minus_slot_s_median": 36.0
+  },
+  "records": {
+    "total": 3263232,
+    "by_lot_type": {
+      "C": 2697408,
+      "H": 282240,
+      "Y": 280896,
+      "S": 2688
+    },
+    "duplicates": 0
+  },
+  "record_rules": {
+    "unparseable": {
+      "records": 0,
+      "share_of_records": 0.0,
+      "carpark_lot_types": 0,
+      "carparks": 0,
+      "examples": []
+    },
+    "nonpositive_total": {
+      "records": 5378,
+      "share_of_records": 0.001648,
+      "carpark_lot_types": 6,
+      "carparks": 6,
+      "examples": [
+        {
+          "carpark": "A33",
+          "lot_type": "C",
+          "records": 1344,
+          "total_lots": 0,
+          "lots_available": 0,
+          "update_datetime": "2026-11-15T23:30:23",
+          "snapshot": "2026-11-15T23:30:36"
+        },
+        {
+          "carpark": "JM33",
+          "lot_type": "S",
+          "records": 1344,
+          "total_lots": 0,
+          "lots_available": 0,
+          "update_datetime": "2026-05-07T14:39:09",
+          "snapshot": "2026-11-15T23:30:36"
+        },
+        {
+          "carpark": "PL57",
+          "lot_type": "S",
+          "records": 1344,
+          "total_lots": 0,
+          "lots_available": 0,
+          "update_datetime": "2026-04-16T20:27:39",
+          "snapshot": "2026-11-15T23:30:36"
+        }
+      ]
+    },
+    "negative_available": {
+      "records": 0,
+      "share_of_records": 0.0,
+      "carpark_lot_types": 0,
+      "carparks": 0,
+      "examples": []
+    },
+    "available_exceeds_total": {
+      "records": 1345,
+      "share_of_records": 0.000412,
+      "carpark_lot_types": 2,
+      "carparks": 2,
+      "examples": [
+        {
+          "carpark": "A88",
+          "lot_type": "Y",
+          "records": 1344,
+          "total_lots": 46,
+          "lots_available": 64,
+          "update_datetime": "2026-11-15T23:16:50",
+          "snapshot": "2026-11-15T23:30:36"
+        },
+        {
+          "carpark": "CY",
+          "lot_type": "C",
+          "records": 1,
+          "total_lots": 32,
+          "lots_available": 34,
+          "update_datetime": "2026-10-20T09:27:59",
+          "snapshot": "2026-10-20T09:30:36"
+        }
+      ]
+    },
+    "stale": {
+      "records": 39132,
+      "share_of_records": 0.011992,
+      "carpark_lot_types": 983,
+      "carparks": 813,
+      "examples": [
+        {
+          "carpark": "HE17",
+          "lot_type": "C",
+          "records": 1344,
+          "total_lots": 120,
+          "lots_available": 119,
+          "update_datetime": "2026-03-09T10:36:12",
+          "snapshot": "2026-11-15T23:30:36"
+        },
+        {
+          "carpark": "PL40",
+          "lot_type": "C",
+          "records": 1344,
+          "total_lots": 0,
+          "lots_available": 0,
+          "update_datetime": "2026-08-04T00:00:00",
+          "snapshot": "2026-11-15T23:30:36"
+        },
+        {
+          "carpark": "WGL",
+          "lot_type": "C",
+          "records": 1344,
+          "total_lots": 390,
+          "lots_available": 98,
+          "update_datetime": "2025-11-01T13:45:00",
+          "snapshot": "2026-11-15T23:30:36"
+        }
+      ]
+    },
+    "dead": {
+      "records": 12902,
+      "share_of_records": 0.003954,
+      "carpark_lot_types": 26,
+      "carparks": 24,
+      "examples": [
+        {
+          "carpark": "HG55",
+          "lot_type": "C",
+          "records": 1344,
+          "total_lots": 89,
+          "lots_available": 81,
+          "update_datetime": "2026-04-15T10:11:23",
+          "snapshot": "2026-11-15T23:30:36"
+        },
+        {
+          "carpark": "HE17",
+          "lot_type": "C",
+          "records": 1344,
+          "total_lots": 120,
+          "lots_available": 119,
+          "update_datetime": "2026-03-09T10:36:12",
+          "snapshot": "2026-11-15T23:30:36"
+        },
+        {
+          "carpark": "JM33",
+          "lot_type": "S",
+          "records": 1344,
+          "total_lots": 0,
+          "lots_available": 0,
+          "update_datetime": "2026-05-07T14:39:09",
+          "snapshot": "2026-11-15T23:30:36"
+        }
+      ]
+    },
+    "future_timestamp": {
+      "records": 0,
+      "share_of_records": 0.0,
+      "carpark_lot_types": 0,
+      "carparks": 0,
+      "examples": []
+    }
+  },
+  "lag_minutes_car_lots": {
+    "levels": [
+      50,
+      90,
+      95,
+      99
+    ],
+    "p50": 1.683333,
+    "p90": 13.5,
+    "p95": 16.65,
+    "p99": 106.633333,
+    "share_over_15": 0.074719,
+    "share_over_60": 0.013078,
+    "share_negative": 0.000525,
+    "min": -2.55
+  },
+  "flatline": {
+    "rule_hours": 24,
+    "rule_min_total_lots": 10,
+    "small_carparks_with_flat_day": 30,
+    "episodes_car_lots": 488,
+    "carparks_with_episode": 299,
+    "carparks_frozen_count": 289,
+    "carparks_frozen_whole_window": 163,
+    "carparks_flat_dead": 10,
+    "frozen_at_zero": 55,
+    "frozen_at_capacity": 23,
+    "share_of_car_records_in_flatline": 0.115492,
+    "longest_run_hours_distribution": {
+      "carparks": 2007,
+      "over_6h": 741,
+      "over_12h": 610,
+      "over_24h": 329,
+      "over_48h": 273,
+      "over_7d": 231,
+      "between_12h_and_24h": 281,
+      "healthy_percentile": 99,
+      "healthy_p99_hours": 19.0
+    },
+    "examples": [
+      {
+        "carpark": "ACM",
+        "start": "2026-10-19T00:00:00",
+        "end": "2026-11-15T23:30:00",
+        "hours": 671.5,
+        "value": 219.0,
+        "total": 219.0,
+        "update_advanced": true
+      },
+      {
+        "carpark": "AR5M",
+        "start": "2026-10-19T00:00:00",
+        "end": "2026-11-15T23:30:00",
+        "hours": 671.5,
+        "value": 43.0,
+        "total": 419.0,
+        "update_advanced": true
+      },
+      {
+        "carpark": "B72",
+        "start": "2026-10-19T00:00:00",
+        "end": "2026-11-15T23:30:00",
+        "hours": 671.5,
+        "value": 140.0,
+        "total": 412.0,
+        "update_advanced": true
+      },
+      {
+        "carpark": "BM19",
+        "start": "2026-10-19T00:00:00",
+        "end": "2026-11-15T23:30:00",
+        "hours": 671.5,
+        "value": 24.0,
+        "total": 38.0,
+        "update_advanced": true
+      },
+      {
+        "carpark": "BM20",
+        "start": "2026-10-19T00:00:00",
+        "end": "2026-11-15T23:30:00",
+        "hours": 671.5,
+        "value": 40.0,
+        "total": 56.0,
+        "update_advanced": true
+      }
+    ]
+  },
+  "coverage": {
+    "master_carparks": 2273,
+    "master_eps": 2138,
+    "feed_carparks_car_lots": 2007,
+    "eps_master_not_in_feed": 153,
+    "eps_master_not_in_feed_examples": [
+      "A23",
+      "A52L",
+      "A54",
+      "A56",
+      "A57",
+      "A58",
+      "A95",
+      "B12"
+    ],
+    "feed_not_in_master": 10,
+    "feed_not_in_master_examples": [
+      "ACE",
+      "H1GL",
+      "HE17",
+      "HG1G",
+      "HG55",
+      "L7",
+      "L8",
+      "L9"
+    ],
+    "coupon_carparks_in_feed": 12,
+    "intermittent": 0,
+    "intermittent_examples": [],
+    "completeness_vs_eps_master_median": 0.928438,
+    "completeness_vs_eps_master_min": 0.928438
+  },
+  "capacity_changes": {
+    "carparks": 146,
+    "outlier_records": 1947,
+    "outlier_carparks": 126,
+    "outlier_ratio": 0.5,
+    "examples": [
+      {
+        "carpark": "SE17",
+        "n_distinct": 4.0,
+        "min_total": 1.0,
+        "max_total": 465.0
+      },
+      {
+        "carpark": "BKE4",
+        "n_distinct": 3.0,
+        "min_total": 43.0,
+        "max_total": 112.0
+      },
+      {
+        "carpark": "RC2",
+        "n_distinct": 3.0,
+        "min_total": 2.0,
+        "max_total": 372.0
+      },
+      {
+        "carpark": "A47",
+        "n_distinct": 2.0,
+        "min_total": 1.0,
+        "max_total": 303.0
+      },
+      {
+        "carpark": "AM22",
+        "n_distinct": 2.0,
+        "min_total": 0.0,
+        "max_total": 463.0
+      }
+    ]
+  },
+  "round_thousand_capacity": [
+    "PM15",
+    "PM2",
+    "TBL"
+  ],
+  "health": {
+    "counts": {
+      "healthy": 1685,
+      "frozen_count": 289,
+      "often_stale": 21,
+      "flat_dead": 5,
+      "dead": 5,
+      "invalid_capacity": 2
+    },
+    "carparks": 2007,
+    "shares": {
+      "healthy": 0.839562,
+      "frozen_count": 0.143996,
+      "often_stale": 0.010463,
+      "flat_dead": 0.002491,
+      "dead": 0.002491,
+      "invalid_capacity": 0.000997
+    },
+    "unhealthy": 322,
+    "unhealthy_share": 0.160438,
+    "frozen_share": 0.143996,
+    "by_planning_area": [
+      {
+        "planning_area": "QUEENSTOWN",
+        "carparks": 63,
+        "frozen": 38,
+        "frozen_share": 0.603175
+      },
+      {
+        "planning_area": "BUKIT MERAH",
+        "carparks": 108,
+        "frozen": 61,
+        "frozen_share": 0.564815
+      },
+      {
+        "planning_area": "CLEMENTI",
+        "carparks": 46,
+        "frozen": 19,
+        "frozen_share": 0.413043
+      },
+      {
+        "planning_area": "SENGKANG",
+        "carparks": 117,
+        "frozen": 45,
+        "frozen_share": 0.384615
+      },
+      {
+        "planning_area": "GEYLANG",
+        "carparks": 75,
+        "frozen": 22,
+        "frozen_share": 0.293333
+      }
+    ]
+  },
+  "per_snapshot": {
+    "stale_share_p50": 0.007474,
+    "stale_share_max": 0.159442,
+    "lag_p95_min_median": 16.433333,
+    "flatline_share_median": 0.115595
+  },
+  "schema_check": {
+    "snapshots_checked": 28,
+    "snapshots_failing": 0,
+    "every_nth": 48,
+    "messages": []
+  },
+  "parking_at_hdb_pilot": {
+    "PL80": "not in feed",
+    "PL81": "not in feed",
+    "PL82": "not in feed",
+    "PL83": "not in feed",
+    "PL72": "not in feed",
+    "PL74": "not in feed",
+    "K7": "not in feed",
+    "KM4": "not in feed"
+  },
+  "parking_at_hdb_pilot_summary": {
+    "listed": 8,
+    "in_master_eps": 8,
+    "in_feed": 0
+  },
+  "service_levels": {
+    "completeness": {
+      "observed": 0.928438,
+      "proposed_target": 0.99,
+      "meets_target": false
+    },
+    "freshness": {
+      "observed": 0.986922,
+      "proposed_target": 0.99,
+      "meets_target": false
+    },
+    "validity": {
+      "observed": 0.999002,
+      "proposed_target": 0.999,
+      "meets_target": true
+    },
+    "liveness": {
+      "observed": 0.851021,
+      "proposed_target": 0.98,
+      "meets_target": false
+    }
+  }
+}

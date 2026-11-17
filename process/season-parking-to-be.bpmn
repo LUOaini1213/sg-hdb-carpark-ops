@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="defs_season_parking_to_be" targetNamespace="https://github.com/LUOaini1213/sg-hdb-carpark-ops"
+                  exporter="scripts/build_bpmn.py" exporterVersion="1.0">
+  <bpmn:collaboration id="collab_season_parking_to_be">
+    <bpmn:documentation>To-Be (proposal): one application with renewal consent, waitlist instead of booking-day rush. Independent desk-study model; not produced with or for HDB.</bpmn:documentation>
+    <bpmn:participant id="pool_motorist" name="Motorist (HDB resident)" processRef="proc_motorist"/>
+    <bpmn:participant id="pool_hdb" name="HDB season parking service" processRef="proc_hdb"/>
+    <bpmn:messageFlow id="m1" name="Application and mandate" sourceRef="t_apply" targetRef="h_start"/>
+    <bpmn:messageFlow id="m2" name="Offer or waitlist" sourceRef="h_reply" targetRef="t_reply"/>
+  </bpmn:collaboration>
+  <bpmn:process id="proc_motorist" name="Motorist (HDB resident)" isExecutable="false">
+    <bpmn:laneSet id="ls_proc_motorist">
+      <bpmn:lane id="lane_m" name="Motorist">
+        <bpmn:flowNodeRef>t_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_apply</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_reply</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_g</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_notify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_accept</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="t_start" name="Needs long-term parking">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sendTask id="t_apply" name="Apply once: car park, vehicle, renewal consent">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="t_reply" name="Receive offer or waitlist place">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="t_g" name="Offer made?">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:receiveTask id="t_notify" name="Notified when a lot is released">
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="t_merge">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_accept" name="Accept offer in the app">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="t_end" name="Season parking in force, renewing automatically">
+      <bpmn:incoming>f8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="t_start" targetRef="t_apply"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="t_apply" targetRef="t_reply"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="t_reply" targetRef="t_g"/>
+    <bpmn:sequenceFlow id="f4" name="Yes" sourceRef="t_g" targetRef="t_merge"/>
+    <bpmn:sequenceFlow id="f5" name="No: waitlisted" sourceRef="t_g" targetRef="t_notify"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="t_notify" targetRef="t_merge"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="t_merge" targetRef="t_accept"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="t_accept" targetRef="t_end"/>
+    <bpmn:textAnnotation id="a1"><bpmn:text>Simplify: one consent covers renewal</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a1" sourceRef="a1" targetRef="t_apply"/>
+    <bpmn:textAnnotation id="a4"><bpmn:text>Eliminate: no booking-day rush (waitlist)</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a4" sourceRef="a4" targetRef="t_notify"/>
+  </bpmn:process>
+  <bpmn:process id="proc_hdb" name="HDB season parking service" isExecutable="false">
+    <bpmn:laneSet id="ls_proc_hdb">
+      <bpmn:lane id="lane_es" name="e-Service (proposed changes)">
+        <bpmn:flowNodeRef>h_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>h_verify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>h_g_auto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>h_merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>h_quota</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>h_reply</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>h_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_bo" name="Back office">
+        <bpmn:flowNodeRef>h_exception</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="h_start" name="Application received">
+      <bpmn:outgoing>h1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="med_h_start"/>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="h_verify" name="Check eligibility and documents against records">
+      <bpmn:incoming>h1</bpmn:incoming>
+      <bpmn:outgoing>h2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="h_g_auto" name="Verified automatically?">
+      <bpmn:incoming>h2</bpmn:incoming>
+      <bpmn:outgoing>h3</bpmn:outgoing>
+      <bpmn:outgoing>h4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="h_exception" name="Handle exceptions only">
+      <bpmn:incoming>h4</bpmn:incoming>
+      <bpmn:outgoing>h5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="h_merge">
+      <bpmn:incoming>h3</bpmn:incoming>
+      <bpmn:incoming>h5</bpmn:incoming>
+      <bpmn:outgoing>h6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:businessRuleTask id="h_quota" name="Apply car park quota set from observed night occupancy">
+      <bpmn:incoming>h6</bpmn:incoming>
+      <bpmn:outgoing>h7</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:sendTask id="h_reply" name="Send offer, or waitlist place and notify on release">
+      <bpmn:incoming>h7</bpmn:incoming>
+      <bpmn:outgoing>h8</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="h_end" name="Application settled">
+      <bpmn:incoming>h8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="h1" sourceRef="h_start" targetRef="h_verify"/>
+    <bpmn:sequenceFlow id="h2" sourceRef="h_verify" targetRef="h_g_auto"/>
+    <bpmn:sequenceFlow id="h3" name="Yes" sourceRef="h_g_auto" targetRef="h_merge"/>
+    <bpmn:sequenceFlow id="h4" name="No" sourceRef="h_g_auto" targetRef="h_exception"/>
+    <bpmn:sequenceFlow id="h5" sourceRef="h_exception" targetRef="h_merge"/>
+    <bpmn:sequenceFlow id="h6" sourceRef="h_merge" targetRef="h_quota"/>
+    <bpmn:sequenceFlow id="h7" sourceRef="h_quota" targetRef="h_reply"/>
+    <bpmn:sequenceFlow id="h8" sourceRef="h_reply" targetRef="h_end"/>
+    <bpmn:textAnnotation id="a2"><bpmn:text>Automate: record checks, people see exceptions</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a2" sourceRef="a2" targetRef="h_verify"/>
+    <bpmn:textAnnotation id="a3"><bpmn:text>Data: quota from observed occupancy</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="as_a3" sourceRef="a3" targetRef="h_quota"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="dia_season_parking_to_be" name="To-Be (proposal): one application with renewal consent, waitlist instead of booking-day rush">
+    <bpmndi:BPMNPlane id="plane_season_parking_to_be" bpmnElement="collab_season_parking_to_be">
+      <bpmndi:BPMNShape id="pool_motorist_di" bpmnElement="pool_motorist" isHorizontal="true"><dc:Bounds x="20" y="20" width="1740" height="296"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pool_hdb_di" bpmnElement="pool_hdb" isHorizontal="true"><dc:Bounds x="20" y="350" width="1740" height="372"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_m_di" bpmnElement="lane_m" isHorizontal="true"><dc:Bounds x="50" y="20" width="1710" height="296"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_es_di" bpmnElement="lane_es" isHorizontal="true"><dc:Bounds x="50" y="350" width="1710" height="186"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_bo_di" bpmnElement="lane_bo" isHorizontal="true"><dc:Bounds x="50" y="536" width="1710" height="186"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_start_di" bpmnElement="t_start"><dc:Bounds x="135" y="100" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_apply_di" bpmnElement="t_apply"><dc:Bounds x="245" y="82" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_reply_di" bpmnElement="t_reply"><dc:Bounds x="995" y="82" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_g_di" bpmnElement="t_g" isMarkerVisible="true"><dc:Bounds x="1178" y="93" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_notify_di" bpmnElement="t_notify"><dc:Bounds x="1145" y="192" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_merge_di" bpmnElement="t_merge" isMarkerVisible="true"><dc:Bounds x="1328" y="93" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_accept_di" bpmnElement="t_accept"><dc:Bounds x="1445" y="82" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_end_di" bpmnElement="t_end"><dc:Bounds x="1635" y="100" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="h_start_di" bpmnElement="h_start"><dc:Bounds x="285" y="430" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="h_verify_di" bpmnElement="h_verify"><dc:Bounds x="395" y="412" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="h_g_auto_di" bpmnElement="h_g_auto" isMarkerVisible="true"><dc:Bounds x="578" y="423" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="h_merge_di" bpmnElement="h_merge" isMarkerVisible="true"><dc:Bounds x="728" y="423" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="h_quota_di" bpmnElement="h_quota"><dc:Bounds x="845" y="412" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="h_reply_di" bpmnElement="h_reply"><dc:Bounds x="995" y="412" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="h_end_di" bpmnElement="h_end"><dc:Bounds x="1185" y="430" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="h_exception_di" bpmnElement="h_exception"><dc:Bounds x="545" y="598" width="116" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a1_di" bpmnElement="a1"><dc:Bounds x="309" y="28" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a2_di" bpmnElement="a2"><dc:Bounds x="459" y="358" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a3_di" bpmnElement="a3"><dc:Bounds x="909" y="358" width="132" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a4_di" bpmnElement="a4"><dc:Bounds x="1275" y="238" width="128" height="38"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="171" y="118"/>
+        <di:waypoint x="245" y="118"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="361" y="118"/>
+        <di:waypoint x="995" y="118"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="1111" y="118"/>
+        <di:waypoint x="1178" y="118"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="1228" y="118"/>
+        <di:waypoint x="1328" y="118"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="1203" y="143"/>
+        <di:waypoint x="1203" y="192"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="1261" y="228"/>
+        <di:waypoint x="1353" y="228"/>
+        <di:waypoint x="1353" y="143"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7">
+        <di:waypoint x="1378" y="118"/>
+        <di:waypoint x="1445" y="118"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8">
+        <di:waypoint x="1561" y="118"/>
+        <di:waypoint x="1635" y="118"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="h1_di" bpmnElement="h1">
+        <di:waypoint x="321" y="448"/>
+        <di:waypoint x="395" y="448"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="h2_di" bpmnElement="h2">
+        <di:waypoint x="511" y="448"/>
+        <di:waypoint x="578" y="448"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="h3_di" bpmnElement="h3">
+        <di:waypoint x="628" y="448"/>
+        <di:waypoint x="728" y="448"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="h4_di" bpmnElement="h4">
+        <di:waypoint x="603" y="473"/>
+        <di:waypoint x="603" y="598"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="h5_di" bpmnElement="h5">
+        <di:waypoint x="661" y="634"/>
+        <di:waypoint x="753" y="634"/>
+        <di:waypoint x="753" y="473"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="h6_di" bpmnElement="h6">
+        <di:waypoint x="778" y="448"/>
+        <di:waypoint x="845" y="448"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="h7_di" bpmnElement="h7">
+        <di:waypoint x="961" y="448"/>
+        <di:waypoint x="995" y="448"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="h8_di" bpmnElement="h8">
+        <di:waypoint x="1111" y="448"/>
+        <di:waypoint x="1185" y="448"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m1_di" bpmnElement="m1">
+        <di:waypoint x="303" y="154"/>
+        <di:waypoint x="303" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m2_di" bpmnElement="m2">
+        <di:waypoint x="1053" y="412"/>
+        <di:waypoint x="1053" y="154"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a1_di" bpmnElement="as_a1">
+        <di:waypoint x="309" y="66"/>
+        <di:waypoint x="309" y="82"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a2_di" bpmnElement="as_a2">
+        <di:waypoint x="459" y="396"/>
+        <di:waypoint x="459" y="412"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a3_di" bpmnElement="as_a3">
+        <di:waypoint x="909" y="396"/>
+        <di:waypoint x="909" y="412"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="as_a4_di" bpmnElement="as_a4">
+        <di:waypoint x="1275" y="257"/>
+        <di:waypoint x="1261" y="249.6"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

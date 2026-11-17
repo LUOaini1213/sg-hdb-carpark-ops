@@ -1,0 +1,337 @@
+# Requirements for the vendor-built systems, written as user stories.
+#
+# Planning artefact for a portfolio desk study: roles are generic, priorities and estimates are
+# the author's assumptions, and no vendor, HDB officer or motorist was consulted. "source" links
+# each story to the pain point (docs/process/*.md) or measured finding it answers. Acceptance
+# criteria are Gherkin scenarios tagged with the story id; scenarios under features/executable run
+# against the reference implementation in hdbcp/ (tests/acceptance), the ones under features/spec
+# describe behaviour of systems that do not exist yet.
+#
+# Validated by schemas/stories.schema.json and tests/test_backlog.py.
+
+meta:
+  estimate_scale: [1, 2, 3, 5, 8, 13]
+  releases:
+    R1: Feed monitoring live (detect, withhold, ticket)
+    R2: Vendor workflow and reporting
+    R3: Season-parking e-service changes
+
+epics:
+  - id: E1
+    name: Trustworthy availability feed
+    goal: Every published count has passed the data contract; faults are found by rules, not complaints.
+  - id: E2
+    name: Vendor incident workflow
+    goal: Each fault is one ticket with evidence, a clock and automatic verification.
+  - id: E3
+    name: Season parking without the booking-day rush
+    goal: Fewer manual steps and lapses for motorists; allocation informed by observed use.
+  - id: E4
+    name: Operations reporting
+    goal: Management sees feed health and car park use against agreed targets.
+
+stories:
+  - id: S-01
+    epic: E1
+    title: Check every record against the contract's record rules
+    as_a: operations-technology analyst
+    i_want: each car park record checked for unparseable values, non-positive totals, negative counts and more lots available than exist
+    so_that: impossible counts never reach consumers unnoticed
+    moscow: Must
+    release: R1
+    estimate: {points: 3, rationale: Four stateless rules on one record; thresholds read from the contract file}
+    depends_on: []
+    source: [F1, dq.record_rules]
+    executable: true
+    invest:
+      independent: {ok: true, note: Needs only the payload and the contract file}
+      negotiable: {ok: true, note: Rule list can grow without changing the story}
+      valuable: {ok: true, note: Stops impossible counts being published}
+      estimable: {ok: true, note: Rules are fully specified in the contract}
+      small: {ok: true, note: One sprint}
+      testable: {ok: true, note: Executable scenarios}
+  - id: S-02
+    epic: E1
+    title: Flag stale and dead car parks by the age of their last update
+    as_a: operations-technology analyst
+    i_want: records whose update time is older than the contract's stale and dead thresholds flagged, and timestamps from the future flagged too
+    so_that: a count that stopped updating is not shown as current
+    moscow: Must
+    release: R1
+    estimate: {points: 2, rationale: Timestamp arithmetic on one record}
+    depends_on: []
+    source: [F1, dq.stale]
+    executable: true
+    invest:
+      independent: {ok: true, note: Stateless per record}
+      negotiable: {ok: true, note: Thresholds live in the contract}
+      valuable: {ok: true, note: Stale counts mislead drivers and apps}
+      estimable: {ok: true, note: Clear rule}
+      small: {ok: true, note: A few days of work}
+      testable: {ok: true, note: Executable scenarios}
+  - id: S-03
+    epic: E1
+    title: Detect frozen counters
+    as_a: operations-technology analyst
+    i_want: a car park whose count has not changed for the contract's flat-line period flagged, split by whether its update time kept advancing
+    so_that: counters that are stuck while the feed still looks alive are caught
+    moscow: Must
+    release: R1
+    estimate: {points: 5, rationale: Needs state across snapshots and a gap rule}
+    depends_on: [S-02]
+    source: [F1, F3, dq.flatline]
+    executable: true
+    invest:
+      independent: {ok: false, note: Reuses the timestamp handling from S-02 in the same release}
+      negotiable: {ok: true, note: Period and gap tolerance are contract values}
+      valuable: {ok: true, note: The largest fault class measured in the window}
+      estimable: {ok: true, note: Reference implementation exists}
+      small: {ok: true, note: One sprint}
+      testable: {ok: true, note: Executable scenarios}
+  - id: S-04
+    epic: E1
+    title: Reconcile the feed with the master list every day
+    as_a: operations-technology analyst
+    i_want: a daily list of master-list car parks missing from the feed and feed car parks missing from the master list
+    so_that: new, closed or renumbered car parks are noticed and the master list is corrected
+    moscow: Should
+    release: R1
+    estimate: {points: 3, rationale: Set comparison plus a scheduled report}
+    depends_on: []
+    source: [dq.coverage]
+    executable: true
+    invest:
+      independent: {ok: true, note: Uses only the feed and the master list}
+      negotiable: {ok: true, note: Report format open}
+      valuable: {ok: true, note: Keeps coverage numbers honest}
+      estimable: {ok: true, note: Simple}
+      small: {ok: true, note: A few days of work}
+      testable: {ok: true, note: Executable scenario}
+  - id: S-05
+    epic: E1
+    title: Withhold failing records from published products
+    as_a: parking-app developer using the open feed
+    i_want: records that fail a rule shown as "no data" with a reason code instead of a number
+    so_that: my app does not tell drivers a full car park has free lots
+    moscow: Must
+    release: R1
+    estimate: {points: 5, rationale: "Change to the publishing path and the payload, coordinated with consumers"}
+    depends_on: [S-01, S-02, S-03]
+    source: [F3]
+    executable: false
+    invest:
+      independent: {ok: false, note: Needs the rule results from S-01 to S-03}
+      negotiable: {ok: true, note: Reason codes can be agreed with consumers}
+      valuable: {ok: true, note: Directly protects drivers}
+      estimable: {ok: true, note: Payload change is small; consumer notice drives the effort}
+      small: {ok: true, note: One sprint}
+      testable: {ok: true, note: Specified in Gherkin}
+  - id: S-06
+    epic: E1
+    title: Reject payloads that break the published structure
+    as_a: operations-technology analyst
+    i_want: every payload validated against the contract's JSON Schema before it is ingested
+    so_that: a silent format change by the vendor is caught on the first snapshot
+    moscow: Should
+    release: R1
+    estimate: {points: 2, rationale: Off-the-shelf schema validation}
+    depends_on: []
+    source: [contract.change_management]
+    executable: true
+    invest:
+      independent: {ok: true, note: Stateless}
+      negotiable: {ok: true, note: Schema versioned with the contract}
+      valuable: {ok: true, note: Prevents silent breakage}
+      estimable: {ok: true, note: Simple}
+      small: {ok: true, note: A few days of work}
+      testable: {ok: true, note: Executable scenarios}
+  - id: S-07
+    epic: E2
+    title: One ticket per car park and rule, with an evidence pack
+    as_a: operations-technology analyst
+    i_want: a breach to open a ticket, or update the open one for the same car park and rule, with the readings that triggered it attached
+    so_that: the vendor gets one actionable work order instead of repeated alerts
+    moscow: Must
+    release: R2
+    estimate: {points: 5, rationale: Integration with the ticketing tool and de-duplication}
+    depends_on: [S-01, S-02, S-03]
+    source: [F2, F4]
+    executable: false
+    invest:
+      independent: {ok: true, note: Consumes rule results through an interface}
+      negotiable: {ok: true, note: Ticketing tool not fixed}
+      valuable: {ok: true, note: Replaces email and spreadsheet logging}
+      estimable: {ok: true, note: Typical integration}
+      small: {ok: true, note: One sprint}
+      testable: {ok: true, note: Specified in Gherkin}
+  - id: S-08
+    epic: E2
+    title: Severity and response clocks on every ticket
+    as_a: operations manager
+    i_want: each ticket to carry a severity, a response clock and a resolution clock from the runbook, with an alert before a breach
+    so_that: vendor performance is measured against the contract, not recollection
+    moscow: Should
+    release: R2
+    estimate: {points: 3, rationale: Clock logic and notifications}
+    depends_on: [S-07]
+    source: [F5]
+    executable: false
+    invest:
+      independent: {ok: false, note: Needs tickets from S-07}
+      negotiable: {ok: true, note: Clock values agreed in the contract}
+      valuable: {ok: true, note: Makes the service levels enforceable}
+      estimable: {ok: true, note: Clear rules}
+      small: {ok: true, note: A few days of work}
+      testable: {ok: true, note: Specified in Gherkin}
+  - id: S-09
+    epic: E2
+    title: Verify a fix automatically before closing the ticket
+    as_a: operations-technology analyst
+    i_want: a ticket marked resolved to close only after the car park's counts pass every rule and change at least once over two hours
+    so_that: nobody has to visit the site to confirm a repair
+    moscow: Should
+    release: R2
+    estimate: {points: 3, rationale: Re-uses the rules on a short window}
+    depends_on: [S-03, S-07]
+    source: [F4]
+    executable: false
+    invest:
+      independent: {ok: false, note: Needs S-03 rules and S-07 tickets}
+      negotiable: {ok: true, note: Verification window adjustable}
+      valuable: {ok: true, note: Removes a site visit per fault}
+      estimable: {ok: true, note: Clear}
+      small: {ok: true, note: A few days of work}
+      testable: {ok: true, note: Specified in Gherkin}
+  - id: S-10
+    epic: E4
+    title: Detection and repair times on every closed ticket
+    as_a: operations manager
+    i_want: time to detect and time to repair recorded when a ticket closes and summarised monthly by vendor and fault type
+    so_that: the monthly vendor meeting starts from numbers
+    moscow: Should
+    release: R2
+    estimate: {points: 2, rationale: Two timestamps and a report}
+    depends_on: [S-07]
+    source: [F5]
+    executable: false
+    invest:
+      independent: {ok: false, note: Needs ticket timestamps from S-07}
+      negotiable: {ok: true, note: Report layout open}
+      valuable: {ok: true, note: Basis for vendor reviews}
+      estimable: {ok: true, note: Simple}
+      small: {ok: true, note: A few days of work}
+      testable: {ok: true, note: Specified in Gherkin}
+  - id: S-11
+    epic: E4
+    title: Weekly feed-health report against the contract's targets
+    as_a: operations manager
+    i_want: completeness, freshness, validity and liveness each week next to their targets
+    so_that: trends are visible before they become complaints
+    moscow: Should
+    release: R2
+    estimate: {points: 2, rationale: Aggregates already computed by the checks}
+    depends_on: [S-01, S-02, S-03, S-04]
+    source: [contract.service_levels]
+    executable: false
+    invest:
+      independent: {ok: false, note: Aggregates the R1 checks}
+      negotiable: {ok: true, note: Targets agreed in the contract}
+      valuable: {ok: true, note: Management view of feed health}
+      estimable: {ok: true, note: Simple}
+      small: {ok: true, note: A few days of work}
+      testable: {ok: true, note: Specified in Gherkin}
+  - id: S-12
+    epic: E4
+    title: Lists of persistently saturated and under-used car parks
+    as_a: car park planning officer
+    i_want: car parks classified each month from valid readings only, with the thresholds shown
+    so_that: season quotas, EV-charger siting and lot repurposing start from observed use
+    moscow: Could
+    release: R2
+    estimate: {points: 3, rationale: Classification exists in the reference implementation}
+    depends_on: [S-03]
+    source: [S5, util.classification]
+    executable: true
+    invest:
+      independent: {ok: false, note: Must exclude frozen counters from S-03}
+      negotiable: {ok: true, note: Thresholds adjustable}
+      valuable: {ok: true, note: Feeds planning decisions}
+      estimable: {ok: true, note: Reference implementation}
+      small: {ok: true, note: A few days of work}
+      testable: {ok: true, note: Executable scenarios}
+  - id: S-13
+    epic: E3
+    title: Terminating season parking ends its auto-renewal
+    as_a: motorist
+    i_want: terminating my season parking to cancel its GIRO or card auto-renewal in the same step
+    so_that: I am not charged for parking I gave up
+    moscow: Must
+    release: R3
+    estimate: {points: 2, rationale: One extra call in an existing flow}
+    depends_on: []
+    source: [S3]
+    executable: false
+    invest:
+      independent: {ok: true, note: Self-contained change}
+      negotiable: {ok: true, note: Could be an opt-out prompt instead}
+      valuable: {ok: true, note: The renewal page says termination does not cancel GIRO today}
+      estimable: {ok: true, note: Small}
+      small: {ok: true, note: A few days of work}
+      testable: {ok: true, note: Specified in Gherkin}
+  - id: S-14
+    epic: E3
+    title: Renewal consent captured with the first purchase
+    as_a: motorist
+    i_want: to choose GIRO or card auto-renewal while buying season parking, for each vehicle in one go
+    so_that: I do not file a separate application per record or fill in a paper form
+    moscow: Should
+    release: R3
+    estimate: {points: 5, rationale: Change to purchase flow and bank mandate set-up}
+    depends_on: [S-13]
+    source: [S3]
+    executable: false
+    invest:
+      independent: {ok: false, note: Shares the mandate handling changed in S-13}
+      negotiable: {ok: true, note: Default on or off is a policy choice}
+      valuable: {ok: true, note: Fewer applications and lapses}
+      estimable: {ok: true, note: Known integration}
+      small: {ok: true, note: One sprint}
+      testable: {ok: true, note: Specified in Gherkin}
+  - id: S-15
+    epic: E3
+    title: Reminder before season parking lapses
+    as_a: motorist who renews manually
+    i_want: a reminder a week before my season parking expires
+    so_that: I do not end up paying short-term charges by mistake
+    moscow: Should
+    release: R3
+    estimate: {points: 2, rationale: Scheduled notification}
+    depends_on: []
+    source: [S4]
+    executable: false
+    invest:
+      independent: {ok: true, note: Self-contained}
+      negotiable: {ok: true, note: Channel and timing open}
+      valuable: {ok: true, note: Avoids non-refundable short-term charges}
+      estimable: {ok: true, note: Small}
+      small: {ok: true, note: A few days of work}
+      testable: {ok: true, note: Specified in Gherkin}
+  - id: S-16
+    epic: E3
+    title: Waitlist for high-occupancy car parks
+    as_a: motorist
+    i_want: to join a waitlist and be offered a lot when one is released
+    so_that: I do not have to book on my priority group's opening day and hope a lot is left
+    moscow: Could
+    release: R3
+    estimate: {points: 8, rationale: "New queue, offer expiry and priority rules"}
+    depends_on: [S-12]
+    source: [S1, S5]
+    executable: false
+    invest:
+      independent: {ok: false, note: Quota input comes from S-12}
+      negotiable: {ok: true, note: Priority rules stay HDB's policy}
+      valuable: {ok: true, note: Removes the booking-day rush}
+      estimable: {ok: true, note: Largest story; split if it grows}
+      small: {ok: true, note: Fits a sprint at the upper end}
+      testable: {ok: true, note: Specified in Gherkin}

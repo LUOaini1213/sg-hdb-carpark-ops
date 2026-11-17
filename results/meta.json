@@ -1,0 +1,735 @@
+{
+  "constants": {
+    "bpmn_version": "2.0",
+    "licence_version": "1.0",
+    "python": "3.11",
+    "plotly_js": "4.1.1"
+  },
+  "collector": {
+    "query_offset_s": 59,
+    "min_gap_s": 2.0,
+    "endpoint": "https://api.data.gov.sg/v1/transport/carpark-availability"
+  },
+  "contract": {
+    "contract": "hdb-carpark-availability",
+    "version": "0.1.0",
+    "status": "draft",
+    "description": "Minute-by-minute count of available parking lots per HDB car park and lot type, published on data.gov.sg as \"Carpark Availability\" (managed by HDB) and served by the v1 real-time API.\n",
+    "roles": {
+      "producer": "Car park system vendor or integrator that runs the counting system and pushes counts",
+      "publisher": "Open-data platform team that serves the API",
+      "steward": "Car park operations-technology team that owns this contract and its monitoring",
+      "consumers": [
+        "Public data portal users",
+        "Parking guidance and navigation apps",
+        "Internal operations dashboard"
+      ]
+    },
+    "interface": {
+      "endpoint": "https://api.data.gov.sg/v1/transport/carpark-availability",
+      "method": "GET",
+      "parameters": {
+        "date_time": {
+          "required": false,
+          "format": "YYYY-MM-DDTHH:MM:SS, Singapore time",
+          "behaviour": "Returns the latest snapshot at or before the given time on the same calendar day; a request for exactly midnight returns an empty list (observed). Snapshots are taken once a minute, about 36 seconds past the minute (observed).\n"
+        }
+      },
+      "schema_file": "contracts/carpark_availability.schema.json"
+    },
+    "fields": [
+      {
+        "name": "items[0].timestamp",
+        "type": "string (ISO 8601 with +08:00 offset)",
+        "required": true,
+        "meaning": "Time the snapshot was assembled by the publisher"
+      },
+      {
+        "name": "carpark_number",
+        "type": "string",
+        "required": true,
+        "meaning": "Car park code; must match car_park_no in the HDB Carpark Information master list"
+      },
+      {
+        "name": "update_datetime",
+        "type": "string (ISO 8601, no offset; Singapore time)",
+        "required": true,
+        "meaning": "Time the car park's own system last reported this count",
+        "change_requested": "Publish with an explicit +08:00 offset"
+      },
+      {
+        "name": "carpark_info[].lot_type",
+        "type": "string",
+        "required": true,
+        "allowed": [
+          "C",
+          "H",
+          "Y",
+          "S"
+        ],
+        "meaning": "C car, H heavy vehicle, Y motorcycle; S appears in the feed but is not documented in the listing"
+      },
+      {
+        "name": "carpark_info[].total_lots",
+        "type": "string holding a whole number",
+        "required": true,
+        "rule": ">= 1",
+        "meaning": "Lots of this type counted by the system (not necessarily all lots in the car park)"
+      },
+      {
+        "name": "carpark_info[].lots_available",
+        "type": "string holding a whole number",
+        "required": true,
+        "rule": "0 <= lots_available <= total_lots",
+        "meaning": "Lots of this type free at update_datetime"
+      }
+    ],
+    "quality_rules": {
+      "stale_after_min": 60,
+      "dead_after_hours": 24,
+      "clock_skew_tolerance_min": 5,
+      "flatline_min_hours": 24,
+      "flatline_max_gap_min": 120,
+      "flatline_min_total_lots": 10,
+      "capacity_outlier_ratio": 0.5,
+      "often_stale_share": 0.1,
+      "intermittent_presence_below": 0.95
+    },
+    "service_levels": {
+      "completeness": {
+        "definition": "Share of master-list car parks with electronic parking that appear in a snapshot",
+        "proposed_target": 0.99
+      },
+      "freshness": {
+        "definition": "Share of car-lot records whose update_datetime is no older than stale_after_min",
+        "proposed_target": 0.99
+      },
+      "validity": {
+        "definition": "Share of records passing every record rule above",
+        "proposed_target": 0.999
+      },
+      "liveness": {
+        "definition": "Share of car parks whose count changed at least once in every rolling 24 hours",
+        "proposed_target": 0.98
+      }
+    },
+    "change_requests": [
+      "Publish update_datetime with an explicit +08:00 offset",
+      "Add lot counts per lot type to the master list, so total_lots in the feed can be checked against a reference",
+      "Carry every car park that has an electronic counting system, including barrier-free pilot car parks, in the feed",
+      "Document lot type S and every other code that can appear"
+    ],
+    "change_management": [
+      "Schema or semantic changes are announced to consumers at least 30 days ahead, with a sample payload",
+      "Breaking changes are published on a new versioned path; the old path stays for one overlap period",
+      "Car park codes are never reused for a different car park; retired codes are listed with a retirement date",
+      "Master-list changes (new, closed or renumbered car parks) are published before the feed starts or stops carrying them"
+    ],
+    "incident_handling": {
+      "detection": "Automated checks in hdbcp/quality.py run on every polled snapshot (see docs/process/runbook.md)",
+      "suppression": "Records failing a rule are excluded from derived products and shown as \"no data\", not as a count",
+      "escalation": "Per docs/process/runbook.md severity table"
+    }
+  },
+  "contract_rules": {
+    "stale_after_min": 60,
+    "dead_after_hours": 24,
+    "clock_skew_tolerance_min": 5,
+    "flatline_min_hours": 24,
+    "flatline_max_gap_min": 120,
+    "flatline_min_total_lots": 10,
+    "capacity_outlier_ratio": 0.5,
+    "often_stale_share": 0.1,
+    "intermittent_presence_below": 0.95
+  },
+  "contract_change_requests": [
+    "Publish update_datetime with an explicit +08:00 offset",
+    "Add lot counts per lot type to the master list, so total_lots in the feed can be checked against a reference",
+    "Carry every car park that has an electronic counting system, including barrier-free pilot car parks, in the feed",
+    "Document lot type S and every other code that can appear"
+  ],
+  "utilisation": {
+    "night_start_h": 0,
+    "night_end_h": 6,
+    "day_start_h": 9,
+    "day_end_h": 17,
+    "saturation_occupancy": 0.95,
+    "saturated_share_min": 0.5,
+    "underused_p95_max": 0.5,
+    "min_valid_share": 0.8,
+    "min_capacity": 10,
+    "why": "Night = 00:00-05:59, when residents' cars are home; weekday day = 09:00-16:59. A car park is \"persistently saturated\" if at least half of its valid half-hour readings are 95% full or more, and \"persistently under-used\" if even its 95th-percentile reading is below half full. Car parks with valid readings in fewer than 80% of snapshots, or with fewer than 10 car lots (mostly loading bays, which fill and empty all at once), are not classified.\n",
+    "sensitivity": {
+      "saturation_occupancy": [
+        0.9,
+        0.95,
+        0.98
+      ],
+      "underused_p95_max": [
+        0.4,
+        0.5,
+        0.6
+      ]
+    }
+  },
+  "forecast": {
+    "horizon_min": 60,
+    "split": "2026-11-09T00:00:00",
+    "why": "Train on the first three weeks, test on the last week (time-ordered; nothing from the test week is used to fit anything)."
+  },
+  "window": {
+    "start": "2026-10-19T00:00:00",
+    "end": "2026-11-15T23:30:00",
+    "step_min": 30,
+    "why": "Four whole weeks, Monday to Sunday, ending on the last Sunday before the data were pulled (2026-11-18). Half-hour steps keep the back-fill to one request every few seconds."
+  },
+  "screening": {
+    "name": "EV-charger siting",
+    "ev_radius_m": 100,
+    "ev_radius_sensitivity_m": [
+      50,
+      200
+    ],
+    "top_n": 20,
+    "random_draws": 2000,
+    "seed": 20261118,
+    "oat_factor": 0.5,
+    "eligibility": "Electronic-parking car parks whose feed is healthy and that have enough valid data",
+    "criteria": {
+      "overnight_demand": {
+        "column": "overnight_cars",
+        "higher_is_better": true,
+        "means": "Cars parked at night (capacity x median night occupancy), a proxy for residents who could charge overnight"
+      },
+      "charging_gap": {
+        "column": "ev_points_per_100_overnight",
+        "higher_is_better": false,
+        "means": "Public charging points within the radius per 100 overnight cars (fewer = bigger gap)"
+      },
+      "night_headroom": {
+        "column": "night_headroom_lots",
+        "higher_is_better": true,
+        "means": "Lots still free at the busy end of the night (capacity x (1 - 90th-percentile night occupancy)); room to dedicate lots to charging without displacing residents"
+      },
+      "build_suitability": {
+        "column": "type_suitability",
+        "higher_is_better": true,
+        "means": "Author's judgement of how easy the car park type is to fit with chargers"
+      }
+    },
+    "weights": {
+      "overnight_demand": 0.35,
+      "charging_gap": 0.35,
+      "night_headroom": 0.2,
+      "build_suitability": 0.1
+    },
+    "presets": {
+      "equal": {
+        "overnight_demand": 1,
+        "charging_gap": 1,
+        "night_headroom": 1,
+        "build_suitability": 1
+      },
+      "demand_led": {
+        "overnight_demand": 0.6,
+        "charging_gap": 0.2,
+        "night_headroom": 0.1,
+        "build_suitability": 0.1
+      },
+      "gap_led": {
+        "overnight_demand": 0.2,
+        "charging_gap": 0.6,
+        "night_headroom": 0.1,
+        "build_suitability": 0.1
+      },
+      "headroom_led": {
+        "overnight_demand": 0.2,
+        "charging_gap": 0.2,
+        "night_headroom": 0.5,
+        "build_suitability": 0.1
+      }
+    },
+    "type_suitability": {
+      "SURFACE CAR PARK": 1.0,
+      "MULTI-STOREY CAR PARK": 1.0,
+      "SURFACE/MULTI-STOREY CAR PARK": 1.0,
+      "COVERED CAR PARK": 0.75,
+      "BASEMENT CAR PARK": 0.5,
+      "MECHANISED AND SURFACE CAR PARK": 0.25,
+      "MECHANISED CAR PARK": 0.0
+    }
+  },
+  "runbook": {
+    "alerts": {
+      "A1 no snapshot": {
+        "severity": "P1",
+        "metric": "missing_snapshot",
+        "consecutive": 2,
+        "text": "No snapshot, or an empty one, at two polls in a row"
+      },
+      "A2 completeness drop": {
+        "severity": "P2",
+        "metric": "completeness",
+        "below": 0.91,
+        "consecutive": 2,
+        "text": "Fewer than 91% of master-list electronic car parks present at two polls in a row"
+      },
+      "A3 feed-wide staleness": {
+        "severity": "P2",
+        "metric": "stale_share",
+        "above": 0.05,
+        "consecutive": 3,
+        "text": "More than 5% of reporting car parks stale at three polls in a row"
+      },
+      "A4 slow updates": {
+        "severity": "P3",
+        "metric": "lag_p95_min",
+        "above": 60,
+        "consecutive": 3,
+        "text": "The 95th-percentile update age above 60 minutes at three polls in a row"
+      }
+    },
+    "carpark_rules": {
+      "text": "Each car park that turns dead, flat and dead, frozen count or invalid capacity gets one P3 ticket (story S-07)"
+    },
+    "severity": {
+      "P1": {
+        "meaning": "Feed missing or unusable for everyone",
+        "acknowledge": "15 minutes, any time",
+        "restore": "4 hours",
+        "who": "Duty operations-technology analyst, vendor on-call engineer"
+      },
+      "P2": {
+        "meaning": "Feed degraded for many car parks at once",
+        "acknowledge": "1 hour in operating hours",
+        "restore": "1 business day",
+        "who": "Duty analyst, vendor helpdesk"
+      },
+      "P3": {
+        "meaning": "One car park's count is wrong, stuck or missing",
+        "acknowledge": "1 business day",
+        "restore": "5 business days",
+        "who": "Operations-technology analyst, vendor field team"
+      }
+    }
+  },
+  "provenance": {
+    "items": [
+      {
+        "input": "Car park availability snapshots",
+        "label": "REAL",
+        "source": "D1, sampled every 30 minutes for four weeks",
+        "used_for": "Data quality, utilisation, forecast"
+      },
+      {
+        "input": "HDB car park master list",
+        "label": "REAL",
+        "source": "D2",
+        "used_for": "Coverage check, car park type, location"
+      },
+      {
+        "input": "Planning area boundaries",
+        "label": "REAL",
+        "source": "D3",
+        "used_for": "Town-level profiles (planning area as town proxy)"
+      },
+      {
+        "input": "Public holidays",
+        "label": "REAL",
+        "source": "D4",
+        "used_for": "Weekday versus weekend and holiday"
+      },
+      {
+        "input": "Public EV charging points",
+        "label": "REAL",
+        "source": "L1",
+        "used_for": "Charging gap in the siting screen"
+      },
+      {
+        "input": "Short-term charges, Central Area and peak-hour car park lists",
+        "label": "REAL",
+        "source": "H1",
+        "used_for": "Peak-hour car park comparison, process context"
+      },
+      {
+        "input": "Electronic parking and Parking@HDB pilot list",
+        "label": "REAL",
+        "source": "H2, H3",
+        "used_for": "Feed context, pilot car parks' presence in the feed"
+      },
+      {
+        "input": "Season parking rules, booking days and rates",
+        "label": "REAL",
+        "source": "H4 to H7",
+        "used_for": "Season parking As-Is and pain points"
+      },
+      {
+        "input": "BPMN schemas",
+        "label": "REAL",
+        "source": "O3",
+        "used_for": "Process model validation"
+      },
+      {
+        "input": "WGS84 coordinates of car parks",
+        "label": "DERIVED",
+        "source": "SVY21 inverse projection of D2",
+        "used_for": "Maps and distances"
+      },
+      {
+        "input": "Planning area of each car park",
+        "label": "DERIVED",
+        "source": "Point in polygon, D2 and D3",
+        "used_for": "Town-level profiles"
+      },
+      {
+        "input": "Charging points near each car park",
+        "label": "DERIVED",
+        "source": "Great-circle distance, D2 and L1",
+        "used_for": "Siting screen"
+      },
+      {
+        "input": "Record flags, flat-line runs, feed health classes",
+        "label": "DERIVED",
+        "source": "D1 with the contract's thresholds",
+        "used_for": "Data-quality findings, runbook back-test"
+      },
+      {
+        "input": "Occupancy profiles and car park classes",
+        "label": "DERIVED",
+        "source": "Valid D1 records",
+        "used_for": "Utilisation findings, siting screen"
+      },
+      {
+        "input": "Next-hour forecasts and errors",
+        "label": "DERIVED",
+        "source": "Valid D1 records, time-ordered split",
+        "used_for": "Forecast validation"
+      },
+      {
+        "input": "Siting scores and ranks",
+        "label": "DERIVED",
+        "source": "Derived car park metrics and charging-point counts",
+        "used_for": "Shortlist and sensitivity"
+      },
+      {
+        "input": "Data-contract thresholds",
+        "label": "ASSUMPTION",
+        "source": "contracts/carpark_availability.yaml",
+        "used_for": "Every data-quality rule"
+      },
+      {
+        "input": "Service-level targets",
+        "label": "ASSUMPTION",
+        "source": "contracts/carpark_availability.yaml",
+        "used_for": "Comparison with observed baselines"
+      },
+      {
+        "input": "Utilisation thresholds and time windows",
+        "label": "ASSUMPTION",
+        "source": "inputs/analysis.yaml",
+        "used_for": "Saturated and under-used classes"
+      },
+      {
+        "input": "Forecast horizon and split date",
+        "label": "ASSUMPTION",
+        "source": "inputs/analysis.yaml",
+        "used_for": "Forecast validation"
+      },
+      {
+        "input": "Siting criteria, weights, type suitability, radius",
+        "label": "ASSUMPTION",
+        "source": "inputs/analysis.yaml",
+        "used_for": "Siting screen"
+      },
+      {
+        "input": "Alert thresholds and severity clocks",
+        "label": "ASSUMPTION",
+        "source": "inputs/runbook.yaml",
+        "used_for": "Runbook"
+      },
+      {
+        "input": "KPI targets",
+        "label": "ASSUMPTION",
+        "source": "inputs/kpis.yaml",
+        "used_for": "KPI table"
+      },
+      {
+        "input": "Story points, priorities and release grouping",
+        "label": "ASSUMPTION",
+        "source": "backlog/stories.yaml",
+        "used_for": "Vendor requirements"
+      },
+      {
+        "input": "Implementation plan durations",
+        "label": "ASSUMPTION",
+        "source": "docs/process/implementation-plan.md",
+        "used_for": "Plan and milestones"
+      },
+      {
+        "input": "Feed-fault As-Is process",
+        "label": "ILLUSTRATIVE",
+        "source": "No public description exists; generic assumed process",
+        "used_for": "Pain points F1 to F5 and the To-Be design"
+      },
+      {
+        "input": "Back-office steps in the season parking As-Is",
+        "label": "ILLUSTRATIVE",
+        "source": "Assumed; only the motorist side is public",
+        "used_for": "Season parking As-Is diagram"
+      },
+      {
+        "input": "To-Be processes",
+        "label": "ILLUSTRATIVE",
+        "source": "Author's proposal",
+        "used_for": "Requirements and KPIs"
+      },
+      {
+        "input": "Roles, RACI and meeting cadence",
+        "label": "ILLUSTRATIVE",
+        "source": "Generic project roles",
+        "used_for": "Implementation plan and runbook"
+      },
+      {
+        "input": "Test fixtures",
+        "label": "SYNTHETIC",
+        "source": "Hand-made snapshots, series and polygons in tests/",
+        "used_for": "Offline tests only"
+      }
+    ],
+    "counts": {
+      "REAL": 9,
+      "DERIVED": 7,
+      "ASSUMPTION": 9,
+      "ILLUSTRATIVE": 4,
+      "SYNTHETIC": 1
+    },
+    "total": 30
+  },
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Carpark Availability (real-time API, historical snapshots via date_time)",
+      "publisher": "Housing & Development Board, via data.gov.sg",
+      "url": "https://api.data.gov.sg/v1/transport/carpark-availability",
+      "page": "https://data.gov.sg/datasets/d_ca933a644e55d34fe21f28b8052fac63/view",
+      "accessed": "2026-11-18",
+      "licence": "Singapore Open Data Licence v1.0",
+      "use": "Back-filled every 30 minutes for four weeks; raw JSON cached outside the repository"
+    },
+    {
+      "id": "D2",
+      "title": "HDB Carpark Information (dataset d_23f946fa557947f93a8043bbef41dd09)",
+      "publisher": "Housing & Development Board, via data.gov.sg",
+      "url": "https://data.gov.sg/datasets/d_23f946fa557947f93a8043bbef41dd09/view",
+      "accessed": "2026-11-18",
+      "licence": "Singapore Open Data Licence v1.0",
+      "use": "Master list of car parks, type, parking system, night parking, SVY21 location"
+    },
+    {
+      "id": "D3",
+      "title": "Master Plan 2019 Planning Area Boundary (No Sea) (dataset d_4765db0e87b9c86336792efe8a1f7a66)",
+      "publisher": "Urban Redevelopment Authority, via data.gov.sg",
+      "url": "https://data.gov.sg/datasets/d_4765db0e87b9c86336792efe8a1f7a66/view",
+      "accessed": "2026-11-18",
+      "licence": "Singapore Open Data Licence v1.0",
+      "use": "Planning area of each car park, used as a stand-in for HDB town"
+    },
+    {
+      "id": "D4",
+      "title": "Public Holidays for 2026 (dataset d_149b61ad0a22f61c09dc80f2df5bbec8)",
+      "publisher": "Ministry of Manpower, via data.gov.sg",
+      "url": "https://data.gov.sg/datasets/d_149b61ad0a22f61c09dc80f2df5bbec8/view",
+      "accessed": "2026-11-18",
+      "licence": "Singapore Open Data Licence v1.0",
+      "use": "Weekday versus weekend and public holiday"
+    },
+    {
+      "id": "L1",
+      "title": "Electric Vehicle Charging Points (static dataset, file dated September 2026)",
+      "publisher": "Land Transport Authority, LTA DataMall",
+      "url": "https://datamall.lta.gov.sg/content/dam/datamall/datasets/Facts_Figures/Electric-Vehicle-Charging-Network/EVChargingPoints.zip",
+      "page": "https://datamall.lta.gov.sg/content/datamall/en/static-data.html",
+      "accessed": "2026-11-18",
+      "licence": "See the licence notes below (DataMall's API terms name the Singapore Open Data Licence)",
+      "use": "Public charging points within a radius of each car park; the file itself is not redistributed"
+    },
+    {
+      "id": "H1",
+      "title": "Short-Term Parking Charges (page last updated 24 July 2026)",
+      "publisher": "Housing & Development Board",
+      "url": "https://www.hdb.gov.sg/parking/other-parking-matters/shortterm-parking/shortterm-parking-charges",
+      "accessed": "2026-11-18",
+      "licence": "Read and cited; facts transcribed in inputs/hdb_published.yaml",
+      "use": "Central Area and peak-hour car park lists, short-term rates and caps"
+    },
+    {
+      "id": "H2",
+      "title": "Electronic Parking (page last updated 12 September 2025)",
+      "publisher": "Housing & Development Board",
+      "url": "https://www.hdb.gov.sg/parking/other-parking-matters/shortterm-parking/electronic-parking",
+      "accessed": "2026-11-18",
+      "licence": "Read and cited",
+      "use": "How the Electronic Parking System charges, grace period"
+    },
+    {
+      "id": "H3",
+      "title": "Parking@HDB (page last updated 24 July 2026)",
+      "publisher": "Housing & Development Board",
+      "url": "https://www.hdb.gov.sg/parking/other-parking-matters/shortterm-parking/parkinghdb",
+      "accessed": "2026-11-18",
+      "licence": "Read and cited",
+      "use": "List of barrier-free pilot car parks, checked against the feed"
+    },
+    {
+      "id": "H4",
+      "title": "Apply for Season Parking (page last updated 31 July 2026)",
+      "publisher": "Housing & Development Board",
+      "url": "https://www.hdb.gov.sg/parking/applying-for-season-parking/apply-for-season-parking",
+      "accessed": "2026-11-18",
+      "licence": "Read and cited",
+      "use": "Season parking As-Is process, priority groups and booking days, Tier 1 and Tier 2 rates"
+    },
+    {
+      "id": "H5",
+      "title": "Renew Season Parking (page last updated 29 September 2025)",
+      "publisher": "Housing & Development Board",
+      "url": "https://www.hdb.gov.sg/parking/renewing-season-parking/renew-season-parking",
+      "accessed": "2026-11-18",
+      "licence": "Read and cited",
+      "use": "Auto-renewal by GIRO or card, deduction day, manual renewal"
+    },
+    {
+      "id": "H6",
+      "title": "Terminate Season Parking (page last updated 24 July 2026)",
+      "publisher": "Housing & Development Board",
+      "url": "https://www.hdb.gov.sg/parking/terminating-season-parking/terminate-season-parking",
+      "accessed": "2026-11-18",
+      "licence": "Read and cited",
+      "use": "Refund rules"
+    },
+    {
+      "id": "H7",
+      "title": "Transfer Season Parking (page last updated 29 September 2025)",
+      "publisher": "Housing & Development Board",
+      "url": "https://www.hdb.gov.sg/parking/transferring-season-parking/transfer-season-parking",
+      "accessed": "2026-11-18",
+      "licence": "Read and cited",
+      "use": "Permanent and temporary transfer rules"
+    },
+    {
+      "id": "O1",
+      "title": "Singapore Open Data Licence version 1.0",
+      "publisher": "data.gov.sg",
+      "url": "https://data.gov.sg/open-data-licence",
+      "accessed": "2026-11-18",
+      "licence": "-",
+      "use": "Attribution wording and the no-endorsement condition"
+    },
+    {
+      "id": "O2",
+      "title": "LTA DataMall Terms of Service for API and SDK (page last updated 09 July 2025)",
+      "publisher": "Land Transport Authority",
+      "url": "https://datamall.lta.gov.sg/content/datamall/en/api-terms-of-service.html",
+      "accessed": "2026-11-18",
+      "licence": "-",
+      "use": "States that use of DataMall datasets is governed by the Singapore Open Data Licence"
+    },
+    {
+      "id": "O3",
+      "title": "BPMN 2.0 XML Schemas",
+      "publisher": "Object Management Group",
+      "url": "https://www.omg.org/spec/BPMN/20100501/",
+      "accessed": "2026-11-18",
+      "licence": "OMG specification files, vendored unmodified for validation",
+      "use": "XSD validation of the process models"
+    }
+  ],
+  "attribution": [
+    "HDB Carpark Information",
+    "Carpark Availability",
+    "Master Plan 2019 Planning Area Boundary (No Sea)",
+    "Public Holidays for 2026"
+  ],
+  "kpis": [
+    {
+      "name": "Feed completeness",
+      "process": "feed",
+      "definition": "Share of master-list electronic-parking car parks present in a snapshot (median over snapshots)",
+      "baseline": "92.8%",
+      "target": "99%",
+      "source": "Feed and master list, every poll"
+    },
+    {
+      "name": "Feed freshness",
+      "process": "feed",
+      "definition": "Share of car-lot records whose update is no older than the stale threshold",
+      "baseline": "98.69%",
+      "target": "99%",
+      "source": "Feed, every poll"
+    },
+    {
+      "name": "Record validity",
+      "process": "feed",
+      "definition": "Share of car-lot records passing every record rule other than the staleness rules",
+      "baseline": "99.90%",
+      "target": "99.9%",
+      "source": "Feed, every poll"
+    },
+    {
+      "name": "Count liveness",
+      "process": "feed",
+      "definition": "Share of reporting car parks whose count changed at least once in every 24 hours",
+      "baseline": "85.1%",
+      "target": "98%",
+      "source": "Feed, rolling 24 hours"
+    },
+    {
+      "name": "Time to detect a frozen counter",
+      "process": "feed",
+      "definition": "Time from a car park's last count change to the ticket being opened",
+      "baseline": "Not measurable from outside; in the public feed some counters stayed frozen for the whole window (see data quality)",
+      "target": "The flat-line period plus one poll",
+      "source": "Ticket timestamps (story S-10)"
+    },
+    {
+      "name": "Time to restore a car park's feed",
+      "process": "feed",
+      "definition": "Time from ticket to automatic verification, by severity",
+      "baseline": "Not measurable from public data",
+      "target": "Within the runbook's restore clock for the severity",
+      "source": "Ticket timestamps (story S-10)"
+    },
+    {
+      "name": "Faults found by rules, not complaints",
+      "process": "feed",
+      "definition": "Share of feed tickets opened by the monitoring service rather than from a complaint",
+      "baseline": "Not measurable from public data",
+      "target": "Nine in ten",
+      "source": "Ticket origin field"
+    },
+    {
+      "name": "Season parking applications settled without manual checks",
+      "process": "season",
+      "definition": "Share of new applications decided without a back-office document check",
+      "baseline": "Not measurable from public data",
+      "target": "Agree after a month of measurement",
+      "source": "e-Service logs (story S-14)"
+    },
+    {
+      "name": "Season parking lapses",
+      "process": "season",
+      "definition": "Share of season parking records that expire without renewal while the vehicle keeps parking",
+      "baseline": "Not measurable from public data",
+      "target": "Halve within six months of the reminder going live",
+      "source": "e-Service and car park entry records (story S-15)"
+    },
+    {
+      "name": "Records on auto-renewal",
+      "process": "season",
+      "definition": "Share of active season parking records renewing by GIRO or card",
+      "baseline": "Not measurable from public data",
+      "target": "Agree after a month of measurement",
+      "source": "e-Service logs (stories S-13, S-14)"
+    }
+  ]
+}
