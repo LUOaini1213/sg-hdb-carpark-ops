@@ -102,6 +102,13 @@ MUTANTS = [
     (BPMN, 'if pool_of.get(s) is not None and pool_of.get(s) == pool_of.get(t):', 'if False:'),
     (BACK, 'if s["estimate"]["points"] >= 13 and inv["small"]["ok"]:', 'if s["estimate"]["points"] > 13 and inv["small"]["ok"]:'),
     (BACK, 'if same_release_dep and inv["independent"]["ok"]:', 'if False:'),
+    # added in review (2026-11-18): independent mutants the suite first missed, each now caught by a new test
+    (QUAL, 'f["stale"] = lag > rules["stale_after_min"]', 'f["stale"] = lag >= rules["stale_after_min"]'),
+    (UTIL, '"share_full": g["avail"].apply(lambda s: float((s == 0).mean())),',
+     '"share_full": g["avail"].apply(lambda s: float((s <= 1).mean())),'),
+    (UTIL, 'out["occupancy"] = out["occupied"] / out["lots"]', 'out["occupancy"] = out["occupied"] / out["lots"].mean()'),
+    (FC, '"mae": float(np.mean(np.abs(e)))', '"mae": float(np.median(np.abs(e)))'),
+    (FC, 'tw = t[t + h - week >= 0]', 'tw = t[t + h - week > 0]'),
 ]
 
 # (mutant id, reason) for mutants no test can kill because they do not change behaviour

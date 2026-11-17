@@ -69,3 +69,22 @@ def test_classify_thresholds():
     assert c["status"].tolist() == ["saturated", "normal", "underused", "insufficient", "normal", "small", "saturated"]
     assert utilisation.classify(m, CFG, underuse_p95=0.51)["underused"].tolist() == [False, False, True, False, True, False, False]
     assert utilisation.classify(m, CFG, saturation_share=0.4)["saturated"].tolist() == [True, True, False, False, False, False, True]
+
+
+def test_share_full_counts_only_zero_available_lots():
+    # added in review 2026-11-18: one free lot is not full
+    d = frame("A", [1.0, 0.5, 0.5, 1.0])
+    d.loc[1, "avail"] = 1.0
+    d["occ"] = utilisation.occupancy(d["total"], d["avail"])
+    m = utilisation.carpark_metrics(d, CFG, n_snapshots=4).loc["A"]
+    assert m["share_full"] == pytest.approx(2 / 4)
+
+
+def test_profile_divides_each_slot_by_its_own_lots():
+    # added in review 2026-11-18: slots with different lot totals
+    df = pd.DataFrame({"carpark": ["A", "A", "B"], "grp": ["g"] * 3, "daytype": ["weekday"] * 3,
+                       "sod": [0, 1, 1], "total": [100.0, 100.0, 300.0], "avail": [20.0, 100.0, 0.0]})
+    p = utilisation.lot_weighted_profile(df, ["grp"]).set_index("sod")
+    assert p.loc[0, "lots"] == 100 and p.loc[1, "lots"] == 400
+    assert p.loc[0, "occupancy"] == pytest.approx(0.8)      # 80 / 100
+    assert p.loc[1, "occupancy"] == pytest.approx(0.75)     # (0 + 300) / 400

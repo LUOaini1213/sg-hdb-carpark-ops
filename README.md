@@ -390,7 +390,7 @@ python scripts/mutate.py --record final
 
 ## Engineering checks
 
-- 133 offline pytest tests on small hand-made fixtures, with expected values
+- 138 offline pytest tests on small hand-made fixtures, with expected values
   worked out by hand. They include the executable Gherkin scenarios. One test fails if any number in this README,
   DATA_SOURCES.md, the KPI page, the runbook or the data-contract page is not found in a `results/*.json` file, and
   another if their templates contain a typed-in number. A third fails if a generated document is stale.
@@ -401,10 +401,12 @@ python scripts/mutate.py --record final
   weekday midday 29.71% and 29.71%;
   "no change" forecast error 9.30 and 9.30
   lots (the recomputation scores a slightly wider set of pairs).
-- Mutation check: 65 bugs planted one at a time in the core logic, with the golden
+- Mutation check: 70 bugs planted one at a time in the core logic, with the golden
   regression test excluded so that a kill has to come from a behavioural test. First run
-  64 of 65 killed; final run
-  65 of 65 (`results/mutation.json`).
+  64 of 65 killed. An independent review then planted
+  its own bugs; the ones the suite missed (a threshold boundary, the lot-weighted profile, the "full" share, the mean
+  error and the first seasonal forecast) were added to the list together with tests that catch them. Final run
+  70 of 70 (`results/mutation.json`).
 
 ## Licence and attribution
 

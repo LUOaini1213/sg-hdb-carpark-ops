@@ -220,3 +220,11 @@ def test_health_classes_and_precedence(rules):
     h = quality.carpark_health(df, flags, runs, rules)["health"]
     assert h.to_dict() == {"BOTH": "invalid_capacity", "DE": "dead", "FD": "flat_dead", "FZ": "frozen_count",
                            "IC": "invalid_capacity", "OK": "healthy", "ST": "often_stale"}
+
+
+def test_stale_flag_is_strict_at_exactly_the_limit(rules):
+    # added in review 2026-11-18: a record exactly at the contract limit is not yet stale
+    df = quality.add_lag(concat(series("A", [10]), series("B", [10]), series("C", [10])))
+    limit = rules["stale_after_min"]
+    df["lag_min"] = [limit - 0.1, float(limit), limit + 0.1]
+    assert quality.record_flags(df, rules)["stale"].tolist() == [False, False, True]

@@ -306,7 +306,9 @@ python scripts/mutate.py --record final
   lots (the recomputation scores a slightly wider set of pairs).
 - Mutation check: {{mutation.json:final.total|int}} bugs planted one at a time in the core logic, with the golden
   regression test excluded so that a kill has to come from a behavioural test. First run
-  {{mutation.json:first.killed|int}} of {{mutation.json:first.total|int}} killed; final run
+  {{mutation.json:first.killed|int}} of {{mutation.json:first.total|int}} killed. An independent review then planted
+  its own bugs; the ones the suite missed (a threshold boundary, the lot-weighted profile, the "full" share, the mean
+  error and the first seasonal forecast) were added to the list together with tests that catch them. Final run
   {{mutation.json:final.killed|int}} of {{mutation.json:final.total|int}} (`results/mutation.json`).
 
 ## Licence and attribution

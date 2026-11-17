@@ -114,3 +114,23 @@ def test_mae_by_group():
     g = forecast.mae_by_group(y, preds, mask, np.array(["x"] * 9 + ["y"] * 3))
     assert g.loc["x", "persistence"] == 10 and g.loc["x", "n_pairs"] == 1     # origin 8
     assert g.loc["y", "seasonal_naive"] == 2 and g.loc["y", "n_pairs"] == 2   # origins 9, 10
+
+
+def test_evaluate_uses_the_mean_of_absolute_errors():
+    # added in review 2026-11-18: unequal errors, so the mean (4.0) and the median (2.5) differ
+    y = np.array([[0.0], [0.0], [0.0], [0.0], [np.nan]])
+    preds = {"m": np.array([[1.0], [-3.0], [2.0], [10.0], [np.nan]])}
+    origins = np.array([True, True, True, True, False])
+    m, _ = forecast.evaluate(y, preds, origins, np.array([100.0]))
+    assert m["n_pairs"] == 4
+    assert m["m"]["mae"] == pytest.approx(4.0)
+    assert m["m"]["rmse"] == pytest.approx(np.sqrt(114 / 4))
+    assert m["m"]["bias"] == pytest.approx(2.5)
+    assert m["m"]["within_5_lots"] == pytest.approx(0.75)
+
+
+def test_seasonal_naive_starts_exactly_one_week_back():
+    # added in review 2026-11-18: origin t = WEEK - H is the first with a value one week earlier
+    P, D, a = fitted()
+    s = forecast.predictions(Y, D, a, H, WEEK, CAP)["seasonal_naive"][:, 0]
+    assert np.isnan(s[WEEK - H - 1]) and s[WEEK - H] == Y[0, 0]
