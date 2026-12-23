@@ -184,6 +184,18 @@ def test_lot_types_are_separate_series(rules):
     assert quality.flatline_runs(df, rules).empty
 
 
+def test_full_or_frozen_keeps_apart_car_parks_stuck_only_at_zero(rules):
+    n = 50                                                                    # 24.5 h of half-hour readings
+    df = concat(series("FULL", [0] * n + [3, 5]),                             # stuck at zero, then moves
+                series("MID", [7] * n + [3, 5]),                              # stuck at another value
+                series("DEAD", [0] * n + [3, 5], update="frozen"),            # update time stuck as well
+                series("BOTH", [0] * n + [3] + [7] * n),                      # one run at zero, one elsewhere
+                series("ALWAYS", [0] * (2 * n + 1)))                          # never moves in the window
+    runs = quality.flatline_runs(df, rules)
+    assert set(runs["carpark"]) == {"FULL", "MID", "DEAD", "BOTH", "ALWAYS"}
+    assert quality.full_or_frozen(runs, 2 * n * 0.5) == ["FULL"]
+
+
 # ------------------------------------------------------------------ coverage and health
 
 def test_presence_and_intermittent():

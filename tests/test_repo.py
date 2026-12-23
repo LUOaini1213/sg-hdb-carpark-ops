@@ -8,10 +8,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pandas as pd
 import pytest
 import yaml
 from lxml import etree
 
+from hdbcp import config, quality
 from scripts import build_bpmn, build_docs, lint_backlog, validate_bpmn
 
 ROOT = build_docs.ROOT
@@ -341,6 +343,49 @@ def test_committed_screening_and_runbook_match_a_fresh_run(tmp_path, monkeypatch
                json.loads((tmp_path / name).read_text(encoding="utf-8")), name)
     assert (tmp_path / "screening_scores.csv").read_text(encoding="utf-8") == \
         (ROOT / "data" / "derived" / "screening_scores.csv").read_text(encoding="utf-8")
+
+
+@pytest.mark.golden
+def test_headline_numbers_agree_with_the_committed_tables():
+    """The raw cache is not in the repository, so CI cannot rerun the pipeline; it can still recount the
+    headline numbers from the committed per-car-park and per-slot tables."""
+    read = lambda n: pd.read_csv(ROOT / "data" / "derived" / n, dtype={"carpark": str})  # noqa: E731
+    dq, ut, fc = (json.loads((ROOT / "results" / f"{n}.json").read_text(encoding="utf-8"))
+                  for n in ("data_quality", "utilisation", "forecast"))
+    health, ep = read("carpark_feed_health.csv"), read("flatline_episodes.csv")
+    flat = dq["flatline"]
+    assert dq["health"]["counts"] == health["health"].value_counts().to_dict()
+    assert dq["health"]["carparks"] == len(health) == dq["coverage"]["feed_carparks_car_lots"]
+    assert dq["health"]["unhealthy"] == int((health["health"] != "healthy").sum())
+    frozen = ep[ep["kind"] == "frozen_count"]
+    whole = (dq["window"]["snapshots_expected"] - 1) * dq["window"]["step_min"] / 60
+    assert flat["carparks_frozen_count"] == frozen["carpark"].nunique()
+    assert flat["carparks_frozen_whole_window"] == frozen.loc[frozen["hours"] >= whole, "carpark"].nunique()
+    maybe_full = quality.full_or_frozen(ep, whole)
+    assert flat["maybe_full_not_frozen"] == len(maybe_full)
+    longest = ep[ep["carpark"].isin(maybe_full)].groupby("carpark")["hours"].max()
+    assert flat["maybe_full_stuck_over_7d"] == int((longest >= 168).sum())
+    for hours, n in flat["carparks_by_min_hours"].items():
+        assert n == ep.loc[ep["hours"] >= int(hours), "carpark"].nunique()
+
+    m = read("carpark_metrics.csv")
+    for status in ("saturated", "underused", "normal", "small", "insufficient"):
+        assert ut["classification"][status] == int((m["status"] == status).sum()), status
+    peak = m[m["carpark"].isin(config.published()["short_term"]["peak_hour_charge_carparks"])]
+    assert ut["peak_hour_charge_carparks"]["in_analysis"] == len(peak)
+    assert ut["peak_hour_charge_carparks"]["median_weekday_day_occ"] == pytest.approx(peak["weekday_day_occ"].median(), abs=1e-4)
+    p = read("profile_all.csv")
+    p = p[p["daytype"] == "weekday"]
+    for key, first, last in (("weekday_night", 0, 11), ("weekday_midday", 24, 27)):
+        part = p[p["sod"].between(first, last)]
+        assert ut["overall"][key] == pytest.approx(part["occupied"].sum() / part["lots"].sum(), abs=1e-6), key
+
+    for name in ("forecast_mae_by_slot.csv", "forecast_mae_by_day.csv"):
+        t = read(name)
+        assert fc["metrics"]["n_pairs"] == t["n_pairs"].sum()
+        for model in ("persistence", "seasonal_naive", "profile_delta"):
+            assert fc["metrics"][model]["mae"] == pytest.approx((t[model] * t["n_pairs"]).sum() / t["n_pairs"].sum(), abs=1e-5)
+    assert fc["test_days_model_beats_persistence"] == int((t["profile_delta"] < t["persistence"]).sum())
 
 
 def test_mutation_record_is_complete():

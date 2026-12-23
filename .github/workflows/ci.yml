@@ -24,12 +24,16 @@ jobs:
         run: python scripts/validate_bpmn.py
       - name: Backlog schema, INVEST lint and Gherkin parse
         run: python scripts/lint_backlog.py
-      - name: Offline stage rebuilds screening, runbook back-test and process checks from committed tables
-        run: python -m hdbcp.report
       - name: Generated documents are up to date
         run: python scripts/build_docs.py --check
       - name: Tests, including executable acceptance criteria
         run: python -m pytest -q
+      # after the tests, which must see the committed results, not rebuilt ones
+      - name: Offline stage and dashboard rebuilt from the committed tables match what is committed
+        run: |
+          python -m hdbcp.report
+          python -m hdbcp.dashboard
+          git diff --exit-code
 
   mutation:
     runs-on: ubuntu-latest

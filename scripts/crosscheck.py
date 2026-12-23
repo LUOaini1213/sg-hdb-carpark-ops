@@ -1,8 +1,9 @@
-"""Recompute a few headline numbers a second way, with plain pandas and none of hdbcp's logic.
+"""Recompute a few headline numbers a second way, with plain pandas and none of hdbcp's functions.
 
 Needs the parsed raw cache written by ``python -m hdbcp.pipeline``. Writes results/crosscheck.json
 with each number as the pipeline reported it, as recomputed here, and the difference. The
-recomputation uses simpler filters on purpose (for example, it keeps every reading of a healthy
+recomputation takes the list of healthy car parks from the pipeline's output, so it does not test the
+health classes themselves. It uses simpler filters on purpose (for example, it keeps every reading of a healthy
 car park instead of the pipeline's exact validity mask), so small differences are expected where
 noted; a large one means one of the two is wrong.
 

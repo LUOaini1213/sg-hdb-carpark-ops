@@ -198,6 +198,12 @@
     "carparks_frozen_whole_window": 163,
     "carparks_flat_dead": 10,
     "frozen_at_zero": 55,
+    "maybe_full_not_frozen": 32,
+    "maybe_full_stuck_over_7d": 3,
+    "carparks_by_min_hours": {
+      "48": 256,
+      "168": 223
+    },
     "frozen_at_capacity": 23,
     "share_of_car_records_in_flatline": 0.115492,
     "longest_run_hours_distribution": {
@@ -395,9 +401,9 @@
     "flatline_share_median": 0.115595
   },
   "schema_check": {
-    "snapshots_checked": 28,
+    "snapshots_checked": 29,
     "snapshots_failing": 0,
-    "every_nth": 48,
+    "every_nth": 47,
     "messages": []
   },
   "parking_at_hdb_pilot": {

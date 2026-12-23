@@ -35,12 +35,15 @@ alert A2 never fired; its threshold sits just below that level.
 
 ## Car-park tickets: expected load
 
-- **On day one** the rules would open {{runbook.json:tickets.backlog_on_day_one|int}} car-park tickets:
-  {{runbook.json:tickets.backlog_by_class.frozen_count|int}} frozen counts,
-  {{runbook.json:tickets.backlog_by_class.often_stale|int}} often stale,
-  {{runbook.json:tickets.backlog_by_class.flat_dead|int}} flat and not updating,
-  {{runbook.json:tickets.backlog_by_class.dead|int}} not updated for a day and
-  {{runbook.json:tickets.backlog_by_class.invalid_capacity|int}} with invalid capacity. That backlog needs its own
+- **Over the whole window** the rules flagged {{runbook.json:tickets.flagged_in_window|int}} car parks:
+  {{runbook.json:tickets.flagged_by_class.frozen_count|int}} frozen counts,
+  {{runbook.json:tickets.flagged_by_class.often_stale|int}} often stale (no ticket of their own under the rule in
+  `inputs/runbook.yaml`),
+  {{runbook.json:tickets.flagged_by_class.flat_dead|int}} flat and not updating,
+  {{runbook.json:tickets.flagged_by_class.dead|int}} not updated for a day and
+  {{runbook.json:tickets.flagged_by_class.invalid_capacity|int}} with invalid capacity.
+- **At go-live**, a backlog: {{runbook.json:tickets.carparks_flat_at_start|int}} car parks were already in a flat-line at
+  the first snapshot, so about that many tickets would open once the rules had a day of readings. It needs its own
   clearance plan with the vendor (see the [implementation plan](implementation-plan.md)), not the normal P3 clock.
 - **After that**, {{runbook.json:tickets.first_time_faulty_carparks|int}} car parks had their first flat-line inside the
   window, about {{runbook.json:tickets.first_time_faulty_per_week_after_first|.0f}} a week after the first week, and

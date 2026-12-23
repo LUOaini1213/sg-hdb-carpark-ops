@@ -55,8 +55,9 @@ def test_ticket_load():
                        "start": ["2026-10-19 00:00", "2026-10-25 00:00", "2026-10-27 10:00", "2026-11-03 00:00",
                                  "2026-11-10 00:00", "2026-10-19 00:00"]})
     t = runbook.ticket_load(health, ep, w0, 28)
-    assert t["backlog_on_day_one"] == 3 and t["backlog_by_class"] == {"frozen_count": 2, "dead": 1}
+    assert t["flagged_in_window"] == 3 and t["flagged_by_class"] == {"frozen_count": 2, "dead": 1}
     assert t["episodes"] == 6 and t["episodes_running_at_start"] == 2 and t["episodes_started_in_window"] == 4
+    assert t["carparks_flat_at_start"] == 2                              # B and F
     assert t["recurrences"] == 1                                         # B again
     # first-time faults: C in week 2 (day 8), E in week 3 (day 15; its second episode is not counted again)
     assert t["first_time_faulty_carparks"] == 2 and t["first_time_faulty_by_week"] == [0, 1, 1, 0]

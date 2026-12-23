@@ -456,6 +456,7 @@
     }
   ],
   "top_without_points": 1,
+  "top_capacity_rank_max": 48,
   "top_overnight_cars": 12975.261,
   "top_planning_areas": {
     "YISHUN": 3,

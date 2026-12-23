@@ -109,6 +109,9 @@ MUTANTS = [
     (UTIL, 'out["occupancy"] = out["occupied"] / out["lots"]', 'out["occupancy"] = out["occupied"] / out["lots"].mean()'),
     (FC, '"mae": float(np.mean(np.abs(e)))', '"mae": float(np.median(np.abs(e)))'),
     (FC, 'tw = t[t + h - week >= 0]', 'tw = t[t + h - week > 0]'),
+    # added in review (2026-12-23) with the car parks that may be full rather than frozen
+    (QUAL, '(runs["hours"] < window_hours)', '(runs["hours"] <= window_hours)'),
+    (QUAL, 'by_cp = ok.groupby(runs["carpark"]).all()', 'by_cp = ok.groupby(runs["carpark"]).any()'),
 ]
 
 # (mutant id, reason) for mutants no test can kill because they do not change behaviour

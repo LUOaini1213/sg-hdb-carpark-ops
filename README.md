@@ -16,14 +16,16 @@ implementation plan and a post-go-live runbook.
 
 ## Headline results
 
-- **16% of car parks have a feed problem.** Over
+- **16% of car parks failed a feed-health check.** Over
   1,344 snapshots taken every 30
   minutes from 2026-10-19 to 2026-11-15,
   322 of 2,007 car parks failed a
   feed-health rule. 289 of them were **frozen counters**:
   the number of free lots did not change for 24 hours or more while the update
-  time kept advancing, so the record looked fresh. 163 never
-  changed at all in the four weeks.
+  time kept advancing, so the record looked fresh. 163 of
+  the frozen counters never changed at all in the four weeks. A different 32 of
+  them only ever stuck at zero free lots and moved at other times, so they may have been full, not faulty (though
+  3 of these sat at zero for over a week, which looks more like a fault).
 - **The faults cluster.** 60% of car parks in
   Queenstown and
   56% in
@@ -34,19 +36,24 @@ implementation plan and a post-go-live runbook.
   in the master list never appear in the feed, including all 8
   barrier-free Parking@HDB pilot car parks. 10 feed car parks are
   missing from the master list.
-- **Skipping the checks would mislead.** Without the data-quality rules,
+- **The checks change the answer, in both directions.** Without the data-quality rules,
   46 more car parks would be called
   persistently saturated and 138 more
-  persistently under-used.
+  persistently under-used. But 19 of the
+  "saturated" ones are the possibly full car parks above, which the frozen-counter rule cannot tell from faults.
 - **Utilisation.** On weekday nights (00:00-05:59) 51% of car lots are
   occupied, falling to 30% at weekday midday.
-  14 car parks are persistently saturated and
+  14 car parks are persistently saturated
+  (up to 33 if the possibly full ones are counted) and
   432 persistently under-used.
 - **A check against HDB's own judgement.** HDB charges peak-hour rates at
   12 popular car parks.
   11 of them had valid data, and their median weekday
   daytime occupancy was 92%, against
   32% for all car parks analysed.
+  The missing one, `MP15`, was dropped for sitting at zero free
+  lots for 41.5 hours, which looks like a full car
+  park rather than a fault.
 - **Next-hour forecast.** A profile-adjusted persistence model cut the mean absolute error to
   4.94 lots, from 9.30 for
   "no change" (47% lower). Same time last week scored
@@ -55,6 +62,8 @@ implementation plan and a post-go-live runbook.
 - **EV-charger siting screen.** A shortlist of 20 from
   1,614 eligible car parks. 17 of them stay in the top
   20 under at least half of 2,000 random weightings.
+  Three of the four criteria grow with car park size, so it mostly finds big car parks: the whole shortlist is among the
+  48 largest.
 - **Process package.** 4 BPMN models validate against the OMG BPMN
   2.0 schema. There are 16 user stories for the
   vendor and 31 Gherkin scenarios. 16 scenarios
@@ -95,19 +104,22 @@ and the car park's own update time. Every rule below reads its threshold from
 
 Update age for car lots: median 1.7 minutes,
 95th percentile 16.6,
-99th percentile 107. The structure of every 48th
+99th percentile 107. The structure of every 47th
 snapshot was checked against the contract's JSON Schema: 0 of
-28 failed.
+29 failed.
 
 **Flat-lines.** A run of identical counts lasting 24 hours or more, in a car
-park with at least 10 lots of the type, is a flat-line. Genuine
-overnight plateaus are shorter: among car parks below the threshold, the
+park with at least 10 lots of the type, is a flat-line. The
+threshold is a judgement, because a full car park can also sit still for a night: among car parks below it, the
 99th percentile of the longest run was
 19 hours.
+At 24 hours 299 car parks have a
+flat-line; 256 have one of two days or more and
+223 one of a week or more.
 30 smaller car parks, mostly loading bays that fill and
 empty all at once, had a day-long run and are left out of the rule. 11.5%
-of car-lot records sit inside a flat-line. Of the frozen counters, 55 were stuck at
-zero free lots, which a genuinely full car park would also show, and 23
+of car-lot records sit inside a flat-line. Of the frozen counters, 55 first stuck
+at zero free lots, which a genuinely full car park would also show, and 23
 at the full capacity. Longest examples:
 
 | Car park | From | To | Hours unchanged | Value | Total lots | Update time advancing |
@@ -218,7 +230,8 @@ and a feed classed healthy or often stale. That leaves 2,268,636 car-lot records
 - **Validity check.** 11 of the
   12 car parks with peak-hour charges (source H1) had valid data;
   their median weekday daytime occupancy was 92%,
-  against 32% for all car parks.
+  against 32% for all car parks. The other one
+  was excluded as a frozen counter while at zero free lots, so the exclusion rule can remove the fullest car parks.
 
 ## Next-hour forecast
 
@@ -359,9 +372,12 @@ tile server; plotly.js loads from its CDN.
   PM15, PM2, TBL each report exactly
   1,000 lots, and their busiest readings fill at most
   1.1% of them.
-- **Frozen at zero is ambiguous.** A car park stuck at zero free lots for a day could be full; such cases are counted
-  but kept apart in the tables.
+- **Frozen at zero is ambiguous.** A car park stuck at zero free lots for a day could be full. Such cases are counted as
+  frozen and left out of the utilisation results, so the saturated count may be too low.
 - **Planning areas stand in for HDB towns,** and their boundaries do not match town boundaries exactly.
+  Queenstown and
+  Bukit Merah, both listed among the emptiest at night, lost over half
+  of their car parks to the frozen-counter rule, so their occupancy describes the car parks that are left.
 - **The siting screen is a screen.** It uses public charging points only, a fixed radius, and judgement weights; it
   knows nothing about electrical capacity, cost, or plans already under way.
 - **One test week for the forecast;** no weather or event data.
@@ -390,23 +406,25 @@ python scripts/mutate.py --record final
 
 ## Engineering checks
 
-- 138 offline pytest tests on small hand-made fixtures, with expected values
+- 140 offline pytest tests on small hand-made fixtures, with expected values
   worked out by hand. They include the executable Gherkin scenarios. One test fails if any number in this README,
   DATA_SOURCES.md, the KPI page, the runbook or the data-contract page is not found in a `results/*.json` file, and
   another if their templates contain a typed-in number. A third fails if a generated document is stale.
 - Second opinion on the headline numbers: `scripts/crosscheck.py` recomputes them with plain pandas and none of the
-  package's logic (it needs the raw cache, so it does not run in CI). Car parks frozen for the whole window:
+  package's functions. It takes the list of healthy car parks from the pipeline, so it does not test the health classes,
+  and it needs the raw cache, so it does not run in CI. Car parks frozen for the whole window:
   163 in the pipeline, 163 recomputed;
   weekday night occupancy 51.21% and 51.21%;
   weekday midday 29.71% and 29.71%;
   "no change" forecast error 9.30 and 9.30
   lots (the recomputation scores a slightly wider set of pairs).
-- Mutation check: 70 bugs planted one at a time in the core logic, with the golden
+- Mutation check: 72 bugs planted one at a time in the core logic, with the golden
   regression test excluded so that a kill has to come from a behavioural test. First run
   64 of 65 killed. An independent review then planted
   its own bugs; the ones the suite missed (a threshold boundary, the lot-weighted profile, the "full" share, the mean
-  error and the first seasonal forecast) were added to the list together with tests that catch them. Final run
-  70 of 70 (`results/mutation.json`).
+  error and the first seasonal forecast) were added to the list together with tests that catch them. Two more
+  cover the later full-or-frozen check. Final run
+  72 of 72 (`results/mutation.json`).
 
 ## Licence and attribution
 

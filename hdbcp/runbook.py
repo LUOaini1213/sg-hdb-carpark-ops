@@ -55,8 +55,8 @@ def backtest(snap: pd.DataFrame, alerts: dict, n_master_eps: int, step_min: int)
 
 
 def ticket_load(health: pd.DataFrame, episodes_df: pd.DataFrame, window_start, window_days: float) -> dict:
-    """Car-park tickets: the backlog that would open on day one, and how many car parks turned
-    faulty for the first time during the window, week by week.
+    """Car-park tickets: the car parks flagged at any time in the window, those already flat when it
+    opened, and how many turned faulty for the first time during it, week by week.
 
     An episode whose first reading is the window's first snapshot was already running when the
     window opened. A later start in a car park that was flat at the start is a recurrence (the count
@@ -72,8 +72,9 @@ def ticket_load(health: pd.DataFrame, episodes_df: pd.DataFrame, window_start, w
     first = later[~recurring].sort_values("start").drop_duplicates("carpark")
     weeks = int(round(window_days / 7.0))
     per_week = [int(((first["start"] - w0).dt.days // 7 == k).sum()) for k in range(weeks)]
-    return {"backlog_on_day_one": int(len(unhealthy)),
-            "backlog_by_class": unhealthy["health"].value_counts().to_dict(),
+    return {"flagged_in_window": int(len(unhealthy)),
+            "flagged_by_class": unhealthy["health"].value_counts().to_dict(),
+            "carparks_flat_at_start": int(at_start["carpark"].nunique()),
             "episodes": int(len(ep)), "episodes_running_at_start": int(len(at_start)),
             "episodes_started_in_window": int(len(later)), "recurrences": int(recurring.sum()),
             "first_time_faulty_carparks": int(len(first)), "first_time_faulty_by_week": per_week,

@@ -82,7 +82,7 @@ service_levels:               # proposed targets; observed baselines are in resu
     definition: Share of car-lot records whose update_datetime is no older than stale_after_min
     proposed_target: 0.99
   validity:
-    definition: Share of records passing every record rule above
+    definition: Share of car-lot records passing every record rule except the staleness rules, which freshness measures
     proposed_target: 0.999
   liveness:
     definition: Share of car parks whose count changed at least once in every rolling 24 hours
