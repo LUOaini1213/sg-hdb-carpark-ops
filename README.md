@@ -117,8 +117,8 @@ flat-line; 256 have one of two days or more and
 223 one of a week or more.
 30 smaller car parks, mostly loading bays that fill and
 empty all at once, had a day-long run and are left out of the rule. 11.5%
-of car-lot records sit inside a flat-line. Of the frozen counters, 55 were stuck at
-zero free lots, which a genuinely full car park would also show when their first flat-line began, and 23
+of car-lot records sit inside a flat-line. Of the frozen counters, 55 first stuck
+at zero free lots, which a genuinely full car park would also show, and 23
 at the full capacity. Longest examples:
 
 | Car park | From | To | Hours unchanged | Value | Total lots | Update time advancing |

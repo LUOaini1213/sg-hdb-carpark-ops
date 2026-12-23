@@ -109,8 +109,8 @@ flat-line; {{data_quality.json:flatline.carparks_by_min_hours.48|int}} have one 
 {{data_quality.json:flatline.carparks_by_min_hours.168|int}} one of a week or more.
 {{data_quality.json:flatline.small_carparks_with_flat_day|int}} smaller car parks, mostly loading bays that fill and
 empty all at once, had a day-long run and are left out of the rule. {{data_quality.json:flatline.share_of_car_records_in_flatline|pct1}}
-of car-lot records sit inside a flat-line. Of the frozen counters, {{data_quality.json:flatline.frozen_at_zero|int}} were stuck at
-zero free lots, which a genuinely full car park would also show when their first flat-line began, and {{data_quality.json:flatline.frozen_at_capacity|int}}
+of car-lot records sit inside a flat-line. Of the frozen counters, {{data_quality.json:flatline.frozen_at_zero|int}} first stuck
+at zero free lots, which a genuinely full car park would also show, and {{data_quality.json:flatline.frozen_at_capacity|int}}
 at the full capacity. Longest examples:
 
 {{table:flatline_examples}}
