@@ -192,6 +192,7 @@ def run(use_cache: bool = True) -> dict:
             "carparks_flat_dead": int(c_runs.loc[~c_runs["update_advanced"], "carpark"].nunique()),
             "frozen_at_zero": int((frozen_values["value"] == 0).sum()),
             "maybe_full_not_frozen": len(maybe_full),
+            "maybe_full_stuck_over_7d": int(c_runs.loc[c_runs["carpark"].isin(maybe_full) & (c_runs["hours"] >= 168), "carpark"].nunique()),
             "carparks_by_min_hours": {str(x): int(c_runs.loc[c_runs["hours"] >= x, "carpark"].nunique()) for x in (48, 168)},
             "frozen_at_capacity": int((frozen_values["value"] == frozen_values["total"]).sum()),
             "share_of_car_records_in_flatline": float(flat[lt].mean()),

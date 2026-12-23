@@ -22,9 +22,10 @@ implementation plan and a post-go-live runbook.
   {{data_quality.json:health.unhealthy|int}} of {{data_quality.json:health.carparks|int}} car parks failed a
   feed-health rule. {{data_quality.json:flatline.carparks_frozen_count|int}} of them were **frozen counters**:
   the number of free lots did not change for {{data_quality.json:flatline.rule_hours|str}} hours or more while the update
-  time kept advancing, so the record looked fresh. {{data_quality.json:flatline.carparks_frozen_whole_window|int}} never
-  changed at all in the four weeks. Another {{data_quality.json:flatline.maybe_full_not_frozen|int}} only ever stuck at zero
-  free lots and moved at other times, so they may have been full, not faulty.
+  time kept advancing, so the record looked fresh. {{data_quality.json:flatline.carparks_frozen_whole_window|int}} of
+  the frozen counters never changed at all in the four weeks. A different {{data_quality.json:flatline.maybe_full_not_frozen|int}} of
+  them only ever stuck at zero free lots and moved at other times, so they may have been full, not faulty (though
+  {{data_quality.json:flatline.maybe_full_stuck_over_7d|int}} of these sat at zero for over a week, which looks more like a fault).
 - **The faults cluster.** {{data_quality.json:health.by_planning_area.0.frozen_share|pct0}} of car parks in
   {{data_quality.json:health.by_planning_area.0.planning_area|title}} and
   {{data_quality.json:health.by_planning_area.1.frozen_share|pct0}} in
@@ -43,7 +44,7 @@ implementation plan and a post-go-live runbook.
 - **Utilisation.** On weekday nights ({{utilisation.json:night_label|str}}) {{utilisation.json:overall.weekday_night|pct0}} of car lots are
   occupied, falling to {{utilisation.json:overall.weekday_midday|pct0}} at weekday midday.
   {{utilisation.json:classification.saturated|int}} car parks are persistently saturated
-  ({{utilisation.json:if_quality_rules_ignored.saturated_if_maybe_full_counted|int}} if the possibly full ones are counted) and
+  (up to {{utilisation.json:if_quality_rules_ignored.saturated_if_maybe_full_counted|int}} if the possibly full ones are counted) and
   {{utilisation.json:classification.underused|int}} persistently under-used.
 - **A check against HDB's own judgement.** HDB charges peak-hour rates at
   {{utilisation.json:peak_hour_charge_carparks.listed|int}} popular car parks.

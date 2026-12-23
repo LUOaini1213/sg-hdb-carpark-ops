@@ -361,7 +361,10 @@ def test_headline_numbers_agree_with_the_committed_tables():
     whole = (dq["window"]["snapshots_expected"] - 1) * dq["window"]["step_min"] / 60
     assert flat["carparks_frozen_count"] == frozen["carpark"].nunique()
     assert flat["carparks_frozen_whole_window"] == frozen.loc[frozen["hours"] >= whole, "carpark"].nunique()
-    assert flat["maybe_full_not_frozen"] == len(quality.full_or_frozen(ep, whole))
+    maybe_full = quality.full_or_frozen(ep, whole)
+    assert flat["maybe_full_not_frozen"] == len(maybe_full)
+    longest = ep[ep["carpark"].isin(maybe_full)].groupby("carpark")["hours"].max()
+    assert flat["maybe_full_stuck_over_7d"] == int((longest >= 168).sum())
     for hours, n in flat["carparks_by_min_hours"].items():
         assert n == ep.loc[ep["hours"] >= int(hours), "carpark"].nunique()
 

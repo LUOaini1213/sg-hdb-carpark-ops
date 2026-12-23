@@ -199,6 +199,7 @@
     "carparks_flat_dead": 10,
     "frozen_at_zero": 55,
     "maybe_full_not_frozen": 32,
+    "maybe_full_stuck_over_7d": 3,
     "carparks_by_min_hours": {
       "48": 256,
       "168": 223

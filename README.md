@@ -22,9 +22,10 @@ implementation plan and a post-go-live runbook.
   322 of 2,007 car parks failed a
   feed-health rule. 289 of them were **frozen counters**:
   the number of free lots did not change for 24 hours or more while the update
-  time kept advancing, so the record looked fresh. 163 never
-  changed at all in the four weeks. Another 32 only ever stuck at zero
-  free lots and moved at other times, so they may have been full, not faulty.
+  time kept advancing, so the record looked fresh. 163 of
+  the frozen counters never changed at all in the four weeks. A different 32 of
+  them only ever stuck at zero free lots and moved at other times, so they may have been full, not faulty (though
+  3 of these sat at zero for over a week, which looks more like a fault).
 - **The faults cluster.** 60% of car parks in
   Queenstown and
   56% in
@@ -43,7 +44,7 @@ implementation plan and a post-go-live runbook.
 - **Utilisation.** On weekday nights (00:00-05:59) 51% of car lots are
   occupied, falling to 30% at weekday midday.
   14 car parks are persistently saturated
-  (33 if the possibly full ones are counted) and
+  (up to 33 if the possibly full ones are counted) and
   432 persistently under-used.
 - **A check against HDB's own judgement.** HDB charges peak-hour rates at
   12 popular car parks.
