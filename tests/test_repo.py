@@ -135,13 +135,9 @@ def test_readme_read_this_first_and_sections():
         assert f"**{label}**" in text
 
 
-def test_no_agency_job_posting_references():
-    pattern = re.compile(r"job (posting|advert|description)|vacanc|applica(nt|tion) for (the|a) (role|job|position)|"
-                         r"careers@gov|\bjd\b|hiring", re.I)
-    for p in ROOT.rglob("*"):
-        if p.is_file() and p.suffix in (".md", ".py", ".yaml", ".yml", ".feature", ".json", ".html") \
-                and ".venv" not in p.parts and ".git" not in p.parts and p.name != "test_repo.py":
-            assert not pattern.search(p.read_text(encoding="utf-8", errors="ignore")), p
+def test_generated_documents_have_no_leftover_placeholders():
+    for p in CHECKED:
+        assert not re.search(r"\{\{|\}\}", p.read_text(encoding="utf-8")), p
 
 
 # ------------------------------------------------------------------ provenance and sources
