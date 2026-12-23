@@ -80,8 +80,9 @@ def load(use_cache: bool = True) -> tuple[pd.DataFrame, pd.DataFrame]:
     return df, meta
 
 
-def schema_check(every: int = 48) -> dict:
-    """Validate every ``every``-th cached snapshot against the contract's JSON Schema."""
+def schema_check(every: int = 47) -> dict:
+    """Validate every ``every``-th cached snapshot against the contract's JSON Schema. 47 rather than 48:
+    at half-hour steps, 48 would only ever look at midnight."""
     start, end, step = config.window()
     schema = json.loads((config.CONTRACTS / "carpark_availability.schema.json").read_text(encoding="utf-8"))
     validator = jsonschema.Draft202012Validator(schema)
@@ -164,6 +165,8 @@ def run(use_cache: bool = True) -> dict:
     episodes = c_runs.assign(kind=np.where(c_runs["update_advanced"], "frozen_count", "flat_dead"))
     frozen_cps = sorted(set(c_runs.loc[c_runs["update_advanced"], "carpark"]))
     frozen_whole = sorted(set(c_runs.loc[c_runs["update_advanced"] & (c_runs["hours"] >= (n_snap - 1) * step / 60.0), "carpark"]))
+    window_hours = (n_snap - 1) * step / 60.0
+    maybe_full = quality.full_or_frozen(c_runs, window_hours)
     frozen_values = c_runs.loc[c_runs["update_advanced"]].drop_duplicates("carpark")
     dq = {
         "window": {"start": start, "end": end, "step_min": step, "snapshots_expected": n_snap,
@@ -188,6 +191,8 @@ def run(use_cache: bool = True) -> dict:
             "carparks_frozen_whole_window": len(frozen_whole),
             "carparks_flat_dead": int(c_runs.loc[~c_runs["update_advanced"], "carpark"].nunique()),
             "frozen_at_zero": int((frozen_values["value"] == 0).sum()),
+            "maybe_full_not_frozen": len(maybe_full),
+            "carparks_by_min_hours": {str(x): int(c_runs.loc[c_runs["hours"] >= x, "carpark"].nunique()) for x in (48, 168)},
             "frozen_at_capacity": int((frozen_values["value"] == frozen_values["total"]).sum()),
             "share_of_car_records_in_flatline": float(flat[lt].mean()),
             "longest_run_hours_distribution": {
@@ -293,6 +298,8 @@ def run(use_cache: bool = True) -> dict:
     flipped_to_sat = both[(both["status_naive"] == "saturated") & (both["status"] != "saturated")]
     flipped_to_under = both[(both["status_naive"] == "underused") & (both["status"] != "underused")]
 
+    flipped_maybe_full = sorted(set(flipped_to_sat.index) & set(maybe_full))
+
     def lot_occ(mask):
         x = u[mask]
         return float((x["total"] - x["avail"]).sum() / x["total"].sum())
@@ -366,12 +373,17 @@ def run(use_cache: bool = True) -> dict:
         },
         "if_quality_rules_ignored": {
             "saturated": int(cn["saturated"].sum()), "underused": int(cn["underused"].sum()),
-            "would_be_wrongly_saturated": int(len(flipped_to_sat)), "would_be_wrongly_underused": int(len(flipped_to_under)),
+            "extra_saturated": int(len(flipped_to_sat)), "extra_underused": int(len(flipped_to_under)),
+            "extra_saturated_maybe_full": len(flipped_maybe_full),
+            "saturated_if_maybe_full_counted": int(cls["saturated"].sum()) + len(flipped_maybe_full),
             "examples": sorted(set(flipped_to_sat.index) | set(flipped_to_under.index))[:6],
         },
         "peak_hour_charge_carparks": {
             "listed": len(peak_cps),
             "in_analysis": int(m.index.isin(peak_cps).sum()),
+            "excluded": [{"carpark": cp, "health": health["health"].get(cp, "not in feed"),
+                          "maybe_full": cp in maybe_full, "longest_flat_hours": longest_c.get(cp)}
+                         for cp in peak_cps if cp not in m.index],
             "median_weekday_day_occ": float(m.loc[m.index.isin(peak_cps), "weekday_day_occ"].median()),
             "all_median_weekday_day_occ": float(m["weekday_day_occ"].median()),
             "saturated": int(m.loc[m.index.isin(peak_cps), "saturated"].sum()),

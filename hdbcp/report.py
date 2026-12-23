@@ -81,6 +81,8 @@ def run() -> dict:
         "eligible_median_points_per_100_overnight": float(df["ev_points_per_100_overnight"].median()),
         "top": [{"carpark": i, **{k: (None if pd.isna(r[k]) else r[k]) for k in cols}} for i, r in top.iterrows()],
         "top_without_points": int((top["ev_points"] == 0).sum()),
+        # how much of the shortlist is simply size: the worst capacity rank in it (1 = most lots)
+        "top_capacity_rank_max": int(df["capacity"].rank(ascending=False, method="min")[top.index].max()),
         "top_overnight_cars": float(top["overnight_cars"].sum()),
         "top_planning_areas": top["planning_area"].value_counts().head(5).to_dict(),
         "robust": {"count": int(len(robust)), "carparks": list(robust.index),

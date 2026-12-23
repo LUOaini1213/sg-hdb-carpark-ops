@@ -40,12 +40,15 @@ alert A2 never fired; its threshold sits just below that level.
 
 ## Car-park tickets: expected load
 
-- **On day one** the rules would open 322 car-park tickets:
+- **Over the whole window** the rules flagged 322 car parks:
   289 frozen counts,
-  21 often stale,
+  21 often stale (no ticket of their own under the rule in
+  `inputs/runbook.yaml`),
   5 flat and not updating,
   5 not updated for a day and
-  2 with invalid capacity. That backlog needs its own
+  2 with invalid capacity.
+- **At go-live**, a backlog: 220 car parks were already in a flat-line at
+  the first snapshot, so about that many tickets would open once the rules had a day of readings. It needs its own
   clearance plan with the vendor (see the [implementation plan](implementation-plan.md)), not the normal P3 clock.
 - **After that**, 79 car parks had their first flat-line inside the
   window, about 15 a week after the first week, and

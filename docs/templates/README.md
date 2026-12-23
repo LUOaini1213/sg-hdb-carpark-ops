@@ -16,14 +16,15 @@ implementation plan and a post-go-live runbook.
 
 ## Headline results
 
-- **{{data_quality.json:health.unhealthy_share|pct0}} of car parks have a feed problem.** Over
+- **{{data_quality.json:health.unhealthy_share|pct0}} of car parks failed a feed-health check.** Over
   {{data_quality.json:window.snapshots_received|int}} snapshots taken every {{data_quality.json:window.step_min|str}}
   minutes from {{data_quality.json:window.start|date}} to {{data_quality.json:window.end|date}},
   {{data_quality.json:health.unhealthy|int}} of {{data_quality.json:health.carparks|int}} car parks failed a
   feed-health rule. {{data_quality.json:flatline.carparks_frozen_count|int}} of them were **frozen counters**:
   the number of free lots did not change for {{data_quality.json:flatline.rule_hours|str}} hours or more while the update
   time kept advancing, so the record looked fresh. {{data_quality.json:flatline.carparks_frozen_whole_window|int}} never
-  changed at all in the four weeks.
+  changed at all in the four weeks. Another {{data_quality.json:flatline.maybe_full_not_frozen|int}} only ever stuck at zero
+  free lots and moved at other times, so they may have been full, not faulty.
 - **The faults cluster.** {{data_quality.json:health.by_planning_area.0.frozen_share|pct0}} of car parks in
   {{data_quality.json:health.by_planning_area.0.planning_area|title}} and
   {{data_quality.json:health.by_planning_area.1.frozen_share|pct0}} in
@@ -34,19 +35,24 @@ implementation plan and a post-go-live runbook.
   in the master list never appear in the feed, including all {{data_quality.json:parking_at_hdb_pilot_summary.listed|int}}
   barrier-free Parking@HDB pilot car parks. {{data_quality.json:coverage.feed_not_in_master|int}} feed car parks are
   missing from the master list.
-- **Skipping the checks would mislead.** Without the data-quality rules,
-  {{utilisation.json:if_quality_rules_ignored.would_be_wrongly_saturated|int}} more car parks would be called
-  persistently saturated and {{utilisation.json:if_quality_rules_ignored.would_be_wrongly_underused|int}} more
-  persistently under-used.
+- **The checks change the answer, in both directions.** Without the data-quality rules,
+  {{utilisation.json:if_quality_rules_ignored.extra_saturated|int}} more car parks would be called
+  persistently saturated and {{utilisation.json:if_quality_rules_ignored.extra_underused|int}} more
+  persistently under-used. But {{utilisation.json:if_quality_rules_ignored.extra_saturated_maybe_full|int}} of the
+  "saturated" ones are the possibly full car parks above, which the frozen-counter rule cannot tell from faults.
 - **Utilisation.** On weekday nights ({{utilisation.json:night_label|str}}) {{utilisation.json:overall.weekday_night|pct0}} of car lots are
   occupied, falling to {{utilisation.json:overall.weekday_midday|pct0}} at weekday midday.
-  {{utilisation.json:classification.saturated|int}} car parks are persistently saturated and
+  {{utilisation.json:classification.saturated|int}} car parks are persistently saturated
+  ({{utilisation.json:if_quality_rules_ignored.saturated_if_maybe_full_counted|int}} if the possibly full ones are counted) and
   {{utilisation.json:classification.underused|int}} persistently under-used.
 - **A check against HDB's own judgement.** HDB charges peak-hour rates at
   {{utilisation.json:peak_hour_charge_carparks.listed|int}} popular car parks.
   {{utilisation.json:peak_hour_charge_carparks.in_analysis|int}} of them had valid data, and their median weekday
   daytime occupancy was {{utilisation.json:peak_hour_charge_carparks.median_weekday_day_occ|pct0}}, against
   {{utilisation.json:peak_hour_charge_carparks.all_median_weekday_day_occ|pct0}} for all car parks analysed.
+  The missing one, `{{utilisation.json:peak_hour_charge_carparks.excluded.0.carpark|str}}`, was dropped for sitting at zero free
+  lots for {{utilisation.json:peak_hour_charge_carparks.excluded.0.longest_flat_hours|.1f}} hours, which looks like a full car
+  park rather than a fault.
 - **Next-hour forecast.** A profile-adjusted persistence model cut the mean absolute error to
   {{forecast.json:metrics.profile_delta.mae|.2f}} lots, from {{forecast.json:metrics.persistence.mae|.2f}} for
   "no change" ({{forecast.json:skill_vs_persistence|pct0}} lower). Same time last week scored
@@ -55,6 +61,8 @@ implementation plan and a post-go-live runbook.
 - **EV-charger siting screen.** A shortlist of {{screening.json:top_n|int}} from
   {{screening.json:eligible|int}} eligible car parks. {{screening.json:robust.in_base_top|int}} of them stay in the top
   {{screening.json:top_n|int}} under at least half of {{screening.json:random_draws|int}} random weightings.
+  Three of the four criteria grow with car park size, so it mostly finds big car parks: the whole shortlist is among the
+  {{screening.json:top_capacity_rank_max|int}} largest.
 - **Process package.** {{process.json:bpmn.files|int}} BPMN models validate against the OMG BPMN
   {{meta.json:constants.bpmn_version|str}} schema. There are {{process.json:backlog.stories|int}} user stories for the
   vendor and {{process.json:scenarios.total|int}} Gherkin scenarios. {{process.json:scenarios.executable|int}} scenarios
@@ -92,14 +100,17 @@ snapshot was checked against the contract's JSON Schema: {{data_quality.json:sch
 {{data_quality.json:schema_check.snapshots_checked|int}} failed.
 
 **Flat-lines.** A run of identical counts lasting {{data_quality.json:flatline.rule_hours|str}} hours or more, in a car
-park with at least {{data_quality.json:flatline.rule_min_total_lots|int}} lots of the type, is a flat-line. Genuine
-overnight plateaus are shorter: among car parks below the threshold, the
+park with at least {{data_quality.json:flatline.rule_min_total_lots|int}} lots of the type, is a flat-line. The
+threshold is a judgement, because a full car park can also sit still for a night: among car parks below it, the
 {{data_quality.json:flatline.longest_run_hours_distribution.healthy_percentile|int}}th percentile of the longest run was
 {{data_quality.json:flatline.longest_run_hours_distribution.healthy_p99_hours|.0f}} hours.
+At {{data_quality.json:flatline.rule_hours|str}} hours {{data_quality.json:flatline.carparks_with_episode|int}} car parks have a
+flat-line; {{data_quality.json:flatline.carparks_by_min_hours.48|int}} have one of two days or more and
+{{data_quality.json:flatline.carparks_by_min_hours.168|int}} one of a week or more.
 {{data_quality.json:flatline.small_carparks_with_flat_day|int}} smaller car parks, mostly loading bays that fill and
 empty all at once, had a day-long run and are left out of the rule. {{data_quality.json:flatline.share_of_car_records_in_flatline|pct1}}
 of car-lot records sit inside a flat-line. Of the frozen counters, {{data_quality.json:flatline.frozen_at_zero|int}} were stuck at
-zero free lots, which a genuinely full car park would also show, and {{data_quality.json:flatline.frozen_at_capacity|int}}
+zero free lots, which a genuinely full car park would also show when their first flat-line began, and {{data_quality.json:flatline.frozen_at_capacity|int}}
 at the full capacity. Longest examples:
 
 {{table:flatline_examples}}
@@ -172,7 +183,8 @@ and a feed classed healthy or often stale. That leaves {{utilisation.json:valid_
 - **Validity check.** {{utilisation.json:peak_hour_charge_carparks.in_analysis|int}} of the
   {{utilisation.json:peak_hour_charge_carparks.listed|int}} car parks with peak-hour charges (source H1) had valid data;
   their median weekday daytime occupancy was {{utilisation.json:peak_hour_charge_carparks.median_weekday_day_occ|pct0}},
-  against {{utilisation.json:peak_hour_charge_carparks.all_median_weekday_day_occ|pct0}} for all car parks.
+  against {{utilisation.json:peak_hour_charge_carparks.all_median_weekday_day_occ|pct0}} for all car parks. The other one
+  was excluded as a frozen counter while at zero free lots, so the exclusion rule can remove the fullest car parks.
 
 ## Next-hour forecast
 
@@ -262,9 +274,12 @@ tile server; plotly.js loads from its CDN.
   {{utilisation.json:round_thousand_capacity.carparks|list}} each report exactly
   {{utilisation.json:round_thousand_capacity.value|int}} lots, and their busiest readings fill at most
   {{utilisation.json:round_thousand_capacity.occ_p95_max|pct1}} of them.
-- **Frozen at zero is ambiguous.** A car park stuck at zero free lots for a day could be full; such cases are counted
-  but kept apart in the tables.
+- **Frozen at zero is ambiguous.** A car park stuck at zero free lots for a day could be full. Such cases are counted as
+  frozen and left out of the utilisation results, so the saturated count may be too low.
 - **Planning areas stand in for HDB towns,** and their boundaries do not match town boundaries exactly.
+  {{data_quality.json:health.by_planning_area.0.planning_area|title}} and
+  {{data_quality.json:health.by_planning_area.1.planning_area|title}}, both listed among the emptiest at night, lost over half
+  of their car parks to the frozen-counter rule, so their occupancy describes the car parks that are left.
 - **The siting screen is a screen.** It uses public charging points only, a fixed radius, and judgement weights; it
   knows nothing about electrical capacity, cost, or plans already under way.
 - **One test week for the forecast;** no weather or event data.
@@ -298,7 +313,8 @@ python scripts/mutate.py --record final
   DATA_SOURCES.md, the KPI page, the runbook or the data-contract page is not found in a `results/*.json` file, and
   another if their templates contain a typed-in number. A third fails if a generated document is stale.
 - Second opinion on the headline numbers: `scripts/crosscheck.py` recomputes them with plain pandas and none of the
-  package's logic (it needs the raw cache, so it does not run in CI). Car parks frozen for the whole window:
+  package's functions. It takes the list of healthy car parks from the pipeline, so it does not test the health classes,
+  and it needs the raw cache, so it does not run in CI. Car parks frozen for the whole window:
   {{crosscheck.json:checks.0.pipeline|int}} in the pipeline, {{crosscheck.json:checks.0.independent|int}} recomputed;
   weekday night occupancy {{crosscheck.json:checks.1.pipeline|pct2}} and {{crosscheck.json:checks.1.independent|pct2}};
   weekday midday {{crosscheck.json:checks.2.pipeline|pct2}} and {{crosscheck.json:checks.2.independent|pct2}};
@@ -308,7 +324,8 @@ python scripts/mutate.py --record final
   regression test excluded so that a kill has to come from a behavioural test. First run
   {{mutation.json:first.killed|int}} of {{mutation.json:first.total|int}} killed. An independent review then planted
   its own bugs; the ones the suite missed (a threshold boundary, the lot-weighted profile, the "full" share, the mean
-  error and the first seasonal forecast) were added to the list together with tests that catch them. Final run
+  error and the first seasonal forecast) were added to the list together with tests that catch them. Two more
+  cover the later full-or-frozen check. Final run
   {{mutation.json:final.killed|int}} of {{mutation.json:final.total|int}} (`results/mutation.json`).
 
 ## Licence and attribution

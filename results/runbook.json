@@ -65,14 +65,15 @@
   },
   "window_days": 28.0,
   "tickets": {
-    "backlog_on_day_one": 322,
-    "backlog_by_class": {
+    "flagged_in_window": 322,
+    "flagged_by_class": {
       "frozen_count": 289,
       "often_stale": 21,
       "flat_dead": 5,
       "dead": 5,
       "invalid_capacity": 2
     },
+    "carparks_flat_at_start": 220,
     "episodes": 488,
     "episodes_running_at_start": 220,
     "episodes_started_in_window": 268,

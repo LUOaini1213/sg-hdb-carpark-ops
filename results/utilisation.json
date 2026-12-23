@@ -404,8 +404,10 @@
   "if_quality_rules_ignored": {
     "saturated": 60,
     "underused": 570,
-    "would_be_wrongly_saturated": 46,
-    "would_be_wrongly_underused": 138,
+    "extra_saturated": 46,
+    "extra_underused": 138,
+    "extra_saturated_maybe_full": 19,
+    "saturated_if_maybe_full_counted": 33,
     "examples": [
       "A29",
       "A30",
@@ -418,6 +420,14 @@
   "peak_hour_charge_carparks": {
     "listed": 12,
     "in_analysis": 11,
+    "excluded": [
+      {
+        "carpark": "MP15",
+        "health": "frozen_count",
+        "maybe_full": true,
+        "longest_flat_hours": 41.5
+      }
+    ],
     "median_weekday_day_occ": 0.923077,
     "all_median_weekday_day_occ": 0.317791,
     "saturated": 1

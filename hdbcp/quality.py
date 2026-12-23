@@ -81,6 +81,14 @@ def flatline_runs(df: pd.DataFrame, rules: dict) -> pd.DataFrame:
     return runs[cols].reset_index(drop=True)
 
 
+def full_or_frozen(runs: pd.DataFrame, window_hours: float) -> list[str]:
+    """Car parks whose flat-lines all kept a fresh update time, all sat at zero free lots and none of which
+    filled the window: the count moved at other times, so they may have been full rather than faulty."""
+    ok = (runs["value"] == 0) & runs["update_advanced"] & (runs["hours"] < window_hours)
+    by_cp = ok.groupby(runs["carpark"]).all()
+    return sorted(by_cp.index[by_cp])
+
+
 def flatline_mask(df: pd.DataFrame, rules: dict) -> pd.Series:
     """True for records inside a flat-line run (same definition as flatline_runs)."""
     mask = pd.Series(False, index=df.index)
